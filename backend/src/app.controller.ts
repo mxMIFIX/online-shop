@@ -1,12 +1,19 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { DataSource } from 'typeorm';
 
-@Controller()
+@Controller('v1')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+    constructor(private readonly dataSource: DataSource) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
+    @Get('test')
+    async test() {
+        const [row] = await this.dataSource.query(
+            'SELECT current_database() AS database'
+        );
+
+        return {
+            message: 'Hello from backend!',
+            database: row.database,
+        };
+    }
 }
