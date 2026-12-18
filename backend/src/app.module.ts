@@ -6,6 +6,7 @@ import { AppController } from './app.controller';
 import { databaseConfig } from './database/database.config';
 
 import { ProductsModule } from './products/products.module';
+import {OrdersModule} from "./orders/orders.module";
 
 @Module({
     imports: [
@@ -16,6 +17,7 @@ import { ProductsModule } from './products/products.module';
         TypeOrmModule.forRoot(databaseConfig),
 
         ProductsModule,
+        OrdersModule,
     ],
 
     controllers: [AppController],
