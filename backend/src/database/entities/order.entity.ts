@@ -1,0 +1,70 @@
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    OneToMany,
+    JoinColumn,
+    CreateDateColumn,
+    VersionColumn,
+    Check,
+} from 'typeorm';
+
+import { User } from './user.entity';
+import { OrderLine } from './order-line.entity';
+
+export enum OrderStatus {
+    HELD = 'held',
+    PAID = 'paid',
+    SHIPPED = 'shipped',
+    EXPIRED = 'expired',
+    CANCELLED = 'cancelled',
+}
+
+@Entity('shop_orders')
+@Check('"total_minor" >= 0')
+@Check('"expires_at" > "created_at"')
+export class ShopOrder {
+
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
+
+    @Column({ type: 'uuid' })
+    user_id!: string;
+
+    @ManyToOne(() => User, {
+        nullable: false,
+        onDelete: 'RESTRICT',
+    })
+    @JoinColumn({ name: 'user_id' })
+    user!: User;
+
+    @Column({ type: 'bigint' })
+    total_minor!: string;
+
+    @Column({
+        type: 'char',
+        length: 3,
+        default: 'UAH',
+    })
+    currency!: string;
+
+    @Column({
+        type: 'enum',
+        enum: OrderStatus,
+        default: OrderStatus.HELD,
+    })
+    status!: OrderStatus;
+
+    @VersionColumn()
+    version!: number;
+
+    @CreateDateColumn({ type: 'timestamptz' })
+    created_at!: Date;
+
+    @Column({ type: 'timestamptz' })
+    expires_at!: Date;
+
+    @OneToMany(() => OrderLine, line => line.order)
+    lines!: OrderLine[];
+}

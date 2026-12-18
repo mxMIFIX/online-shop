@@ -1,0 +1,34 @@
+import 'dotenv/config';
+import { DataSourceOptions } from 'typeorm';
+import { join } from 'node:path';
+
+import { User } from './entities/user.entity';
+import { Product } from './entities/product.entity';
+import { Stock } from './entities/stock.entity';
+import { ShopOrder } from './entities/order.entity';
+import { OrderLine } from './entities/order-line.entity';
+
+export const databaseConfig: DataSourceOptions = {
+    type: 'postgres',
+
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+
+    entities: [
+        User,
+        Product,
+        Stock,
+        ShopOrder,
+        OrderLine,
+    ],
+
+    migrations: [
+        join(__dirname, 'migrations', '*{.ts,.js}'),
+    ],
+
+    synchronize: false,
+    migrationsRun: false,
+};
