@@ -5,6 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { databaseConfig } from './database/database.config';
 
+import { ProductsModule } from './products/products.module';
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -12,6 +14,8 @@ import { databaseConfig } from './database/database.config';
         }),
 
         TypeOrmModule.forRoot(databaseConfig),
+
+        ProductsModule,
     ],
 
     controllers: [AppController],

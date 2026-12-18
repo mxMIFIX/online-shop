@@ -2,7 +2,7 @@ import {
     Entity,
     PrimaryGeneratedColumn,
     Column,
-    Check
+    Check, CreateDateColumn
 } from 'typeorm';
 
 @Entity('products')
@@ -27,4 +27,7 @@ export class Product {
 
     @Column({ default: true })
     on_sale!: boolean;
+
+    @CreateDateColumn({ type: 'timestamptz' })
+    created_at!: Date;
 }
