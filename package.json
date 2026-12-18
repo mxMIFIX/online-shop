@@ -1,0 +1,26 @@
+{
+  "name": "online-shop",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "api:lint": "redocly lint openapi.yaml",
+    "api:generate": "openapi-typescript openapi.yaml -o shared/api.d.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mxMIFIX/online-shop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mxMIFIX/online-shop/issues"
+  },
+  "homepage": "https://github.com/mxMIFIX/online-shop#readme",
+  "devDependencies": {
+    "@redocly/cli": "^2.97.0",
+    "openapi-typescript": "^7.13.0"
+  }
+}
