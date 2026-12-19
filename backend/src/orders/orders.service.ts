@@ -105,6 +105,7 @@ export class OrdersService {
 
                 const line = manager.create(OrderLine, {
                     product_id: product.id,
+                    product,
                     qty: item.qty,
                     unit_price_minor: product.price_minor,
                 });
@@ -210,6 +211,9 @@ export class OrdersService {
                 where: {
                     order_id: In(orderIds),
                 },
+                relations: {
+                    product: true,
+                },
             },
         );
 
@@ -260,7 +264,9 @@ export class OrdersService {
                     user_id: customer.id,
                 },
                 relations: {
-                    lines: true,
+                    lines: {
+                        product: true,
+                    },
                 },
             },
         );
@@ -290,6 +296,7 @@ export class OrdersService {
 
             items: lines.map(line => ({
                 product_id: line.product_id,
+                title: line.product.title,
                 qty: line.qty,
                 unit_price_minor: line.unit_price_minor,
             })),

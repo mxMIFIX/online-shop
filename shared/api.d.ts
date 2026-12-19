@@ -102,6 +102,11 @@ export interface components {
         OrderLine: {
             /** Format: uuid */
             product_id: string;
+            /**
+             * @description Назва товару
+             * @example Mechanical Keyboard
+             */
+            title: string;
             qty: number;
             unit_price_minor: number;
         };
@@ -416,6 +421,7 @@ export interface operations {
                      *         {
                      *           "product_id": "00000000-0000-4000-8000-000000000101",
                      *           "qty": 1,
+                     *           "title": "Mechanical Keyboard",
                      *           "unit_price_minor": 250000
                      *         }
                      *       ]
@@ -468,6 +474,7 @@ export interface operations {
                      *       "items": [
                      *         {
                      *           "product_id": "00000000-0000-4000-8000-000000000101",
+                     *           "title": "Mechanical Keyboard",
                      *           "qty": 1,
                      *           "unit_price_minor": 250000
                      *         }

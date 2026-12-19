@@ -11,7 +11,7 @@ servers:
   - url: http://localhost:8080
     description: Nginx
 
-security: []
+security: [ ]
 
 tags:
   - name: System
@@ -25,7 +25,7 @@ paths:
 
   /health:
     get:
-      tags: [System]
+      tags: [ System ]
       summary: Перевірка працездатності сервера
       operationId: healthCheck
 
@@ -36,7 +36,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
+                required: [ status ]
                 properties:
                   status:
                     type: string
@@ -46,7 +46,7 @@ paths:
 
   /v1/products:
     get:
-      tags: [Products]
+      tags: [ Products ]
       summary: Отримати каталог товарів
       operationId: getProducts
 
@@ -80,7 +80,7 @@ paths:
   /v1/orders:
 
     post:
-      tags: [Orders]
+      tags: [ Orders ]
       summary: Створити замовлення
       operationId: createOrder
 
@@ -138,6 +138,7 @@ paths:
                 items:
                   - product_id: '00000000-0000-4000-8000-000000000101'
                     qty: 1
+                    title: Mechanical Keyboard
                     unit_price_minor: 250000
 
         '400':
@@ -154,7 +155,7 @@ paths:
           $ref: '#/components/responses/InternalError'
 
     get:
-      tags: [Orders]
+      tags: [ Orders ]
       summary: Отримати власні замовлення
       operationId: getOrders
 
@@ -171,7 +172,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderList'
               example:
-                items: []
+                items: [ ]
                 next_cursor: null
 
         '400':
@@ -187,7 +188,7 @@ paths:
 
   /v1/orders/{id}:
     get:
-      tags: [Orders]
+      tags: [ Orders ]
       summary: Отримати замовлення за ідентифікатором
       operationId: getOrderById
 
@@ -219,6 +220,7 @@ paths:
                 expires_at: '2026-12-18T12:15:00Z'
                 items:
                   - product_id: '00000000-0000-4000-8000-000000000101'
+                    title: Mechanical Keyboard
                     qty: 1
                     unit_price_minor: 250000
 
@@ -266,7 +268,7 @@ components:
 
     Product:
       type: object
-      required: [id, title, price_minor, currency, stock]
+      required: [ id, title, price_minor, currency, stock ]
 
       properties:
         id:
@@ -287,7 +289,7 @@ components:
 
     ProductList:
       type: object
-      required: [items, next_cursor]
+      required: [ items, next_cursor ]
 
       properties:
         items:
@@ -296,12 +298,12 @@ components:
             $ref: '#/components/schemas/Product'
 
         next_cursor:
-          type: [string, 'null']
+          type: [ string, 'null' ]
 
     CreateOrderItem:
       type: object
       additionalProperties: false
-      required: [product_id, qty]
+      required: [ product_id, qty ]
 
       properties:
         product_id:
@@ -315,7 +317,7 @@ components:
     CreateOrder:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [ items ]
 
       properties:
         items:
@@ -328,12 +330,16 @@ components:
 
     OrderLine:
       type: object
-      required: [product_id, qty, unit_price_minor]
+      required: [ product_id, title, qty, unit_price_minor ]
 
       properties:
         product_id:
           type: string
           format: uuid
+        title:
+          type: string
+          description: Назва товару
+          example: Mechanical Keyboard
         qty:
           type: integer
           minimum: 1
@@ -396,7 +402,7 @@ components:
 
     OrderList:
       type: object
-      required: [items, next_cursor]
+      required: [ items, next_cursor ]
 
       properties:
         items:
@@ -405,11 +411,11 @@ components:
             $ref: '#/components/schemas/Order'
 
         next_cursor:
-          type: [string, 'null']
+          type: [ string, 'null' ]
 
     ProblemDetails:
       type: object
-      required: [type, title, status, detail, instance]
+      required: [ type, title, status, detail, instance ]
 
       properties:
         type:

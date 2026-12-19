@@ -12,6 +12,7 @@ import Notification from './components/Notification';
 import ProductCard from './components/ProductCard';
 import Cart from './components/Cart';
 import OrderSuccess from './components/OrderSuccess';
+import OrdersPage from './components/OrdersPage';
 import type {CartItem} from './types/cart';
 
 import type {
@@ -19,7 +20,6 @@ import type {
     OrderDto,
     CreateOrderDto,
 } from '../../shared/dto';
-
 
 
 function App() {
@@ -47,14 +47,24 @@ function App() {
 
     const [checkoutLoading, setCheckoutLoading] =
         useState(false);
-    useEffect(() => {
 
+    function scrollToTop() {
         window.scrollTo({
             top: 0,
             behavior: 'smooth',
         });
+    }
 
+    useEffect(() => {
+        scrollToTop();
     }, [currentPage]);
+
+    useEffect(() => {
+        if (error && currentPage === 'catalog') {
+            scrollToTop();
+        }
+    }, [error, currentPage]);
+
     useEffect(() => {
 
         let active = true;
@@ -208,9 +218,86 @@ function App() {
         );
     }
 
+    async function refreshProducts(
+        syncCart = false,
+    ): Promise<boolean> {
+
+        try {
+            const updatedProducts: ProductDto[] = [];
+
+            const targetCount = Math.max(
+                products.length,
+                3,
+            );
+
+            let cursor: string | undefined;
+
+            do {
+                const remaining =
+                    targetCount - updatedProducts.length;
+
+                const result = await getProducts(
+                    Math.min(remaining, 50),
+                    cursor,
+                );
+
+                updatedProducts.push(...result.items);
+
+                cursor = result.next_cursor ?? undefined;
+
+            } while (
+                cursor &&
+                updatedProducts.length < targetCount
+                );
+
+            setProducts(updatedProducts);
+
+            setNextCursor(cursor ?? null);
+
+            if (syncCart) {
+
+                setCart(previous =>
+                    previous.flatMap(item => {
+
+                        const product = updatedProducts.find(
+                            product =>
+                                product.id === item.product.id,
+                        );
+
+                        if (!product) {
+                            return [item];
+                        }
+
+                        if (product.stock <= 0) {
+                            return [];
+                        }
+
+                        return [{
+                            product,
+                            qty: Math.min(
+                                item.qty,
+                                product.stock,
+                            ),
+                        }];
+                    }),
+                );
+            }
+
+            return true;
+
+        } catch {
+
+            return false;
+        }
+    }
+
     async function checkout() {
 
-        if (cart.length === 0 || checkoutLoading) {
+        if (
+            cart.length === 0 ||
+            checkoutLoading ||
+            loading
+        ) {
             return;
         }
 
@@ -237,43 +324,75 @@ function App() {
             setCart([]);
             setCurrentPage('success');
 
-            setProducts(previous =>
+            const refreshed = await refreshProducts();
 
-                previous.map(product => {
+            if (!refreshed) {
 
-                    const purchased = result.items.find(
-                        item =>
-                            item.product_id === product.id,
-                    );
+                setProducts(previous =>
+                    previous.map(product => {
 
-                    if (!purchased) {
-                        return product;
-                    }
+                        const purchased = result.items.find(
+                            item =>
+                                item.product_id === product.id,
+                        );
 
-                    return {
-                        ...product,
-                        stock: Math.max(
-                            0,
-                            product.stock - purchased.qty,
-                        ),
-                    };
-                }),
-            );
+                        if (!purchased) {
+                            return product;
+                        }
+
+                        return {
+                            ...product,
+                            stock: Math.max(
+                                0,
+                                product.stock - purchased.qty,
+                            ),
+                        };
+                    }),
+                );
+
+                setError(
+                    'Замовлення створено, але не вдалося ' +
+                    'оновити залишки товарів. Оновіть сторінку.',
+                );
+            }
 
         } catch (error) {
 
             if (error instanceof ApiError) {
 
-                setError(
-                    `${error.problem.status} — ` +
-                    `${error.problem.title}: ` +
-                    error.problem.detail,
-                );
+                const problem = error.problem;
+
+                if (problem.status === 409) {
+
+                    const refreshed =
+                        await refreshProducts(true);
+
+                    setError(
+                        refreshed
+                            ? '409 — Недостатньо товару або товар недоступний.\n' +
+                            'Залишки оновлено. Перевірте кошик перед повторним оформленням.'
+                            : '409 — Товар недоступний.\n' +
+                            'Не вдалося оновити залишки. Оновіть сторінку.',
+                    );
+
+                } else {
+
+                    setError(
+                        `${problem.status} — ` +
+                        `${problem.title}: ` +
+                        problem.detail,
+                    );
+                }
 
             } else {
 
-                setError('Помилка з’єднання із сервером');
+                setError(
+                    'Не вдалося отримати підтвердження замовлення. ' +
+                    'Перевірте історію замовлень перед повторною спробою.',
+                );
             }
+
+            setCurrentPage('catalog');
 
         } finally {
 
@@ -310,24 +429,26 @@ function App() {
 
                 )}
                 {currentPage === 'orders' && (
-                    <h1 className="page-title">
-                        Мої замовлення
-                    </h1>
+                    <OrdersPage
+                        key={userId}
+                        userId={userId}
+                        onCatalog={() => setCurrentPage('catalog')}
+                    />
                 )}
 
                 {currentPage === 'catalog' && (
                     <>
 
-                    {error && (
+                        {error && (
 
-                        <Notification
-                            type="error"
-                            title="Виникла помилка"
-                            message={error}
-                            onClose={() => setError('')}
-                        />
+                            <Notification
+                                type="error"
+                                title="Виникла помилка"
+                                message={error}
+                                onClose={() => setError('')}
+                            />
 
-                    )}
+                        )}
 
                         <div className="shop-layout">
 
@@ -401,7 +522,7 @@ function App() {
 
                                         Показати ще
 
-                                        <ChevronDown size={18} />
+                                        <ChevronDown size={18}/>
 
                                     </button>
 
@@ -414,7 +535,7 @@ function App() {
                                 onChangeQty={changeQuantity}
                                 onRemove={removeFromCart}
                                 onCheckout={checkout}
-                                loading={checkoutLoading}
+                                loading={checkoutLoading || loading}
                             />
 
                         </div>
