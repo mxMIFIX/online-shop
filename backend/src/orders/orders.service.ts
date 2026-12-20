@@ -5,7 +5,7 @@ import {
     UnprocessableEntityException,
 } from '@nestjs/common';
 import {In} from 'typeorm';
-
+import { calculateExpiration } from './order-reservation';
 import {DataSource, EntityManager} from 'typeorm';
 
 import {
@@ -116,10 +116,7 @@ export class OrdersService {
             }
 
             const createdAt = new Date();
-
-            const expiresAt = new Date(
-                createdAt.getTime() + 15 * 60 * 1000,
-            );
+            const expiresAt = calculateExpiration(createdAt);
 
             const order = manager.create(ShopOrder, {
                 user_id: customer.id,

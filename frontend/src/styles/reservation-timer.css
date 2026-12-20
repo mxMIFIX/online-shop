@@ -1,0 +1,43 @@
+.reservation-timer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    width: fit-content;
+    padding: 7px 12px;
+
+    border-radius: 10px;
+
+    background: #f0edff;
+    color: var(--primary);
+
+    font-size: 15px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    transition:
+            background-color 0.3s ease,
+            color 0.3s ease;
+}
+
+.reservation-timer svg {
+    flex-shrink: 0;
+}
+
+.reservation-timer.timer-warning {
+    background: #fff2e2;
+    color: #b45309;
+}
+
+.reservation-timer.timer-expired {
+    background: #eff0f3;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.order-reservation .reservation-timer {
+    padding: 6px 10px;
+    font-size: 13px;
+}

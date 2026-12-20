@@ -15,7 +15,8 @@ import {
     formatPrice,
 } from '../utils/format';
 
-import type { OrderDto } from '../../../shared/dto';
+import type {OrderDto} from '../../../shared/dto';
+import ReservationTimer from './ReservationTimer';
 
 interface OrderCardProps {
     order: OrderDto;
@@ -84,7 +85,7 @@ export default function OrderCard({
                             className="order-preview-image"
                             key={item.product_id}
                         >
-                            <ProductImage id={item.product_id} />
+                            <ProductImage id={item.product_id}/>
                         </div>
 
                     ))}
@@ -103,7 +104,7 @@ export default function OrderCard({
                     className={`order-status order-status-${order.status}`}
                 >
 
-                    <StatusIcon size={15} />
+                    <StatusIcon size={15}/>
 
                     {status.label}
 
@@ -132,7 +133,7 @@ export default function OrderCard({
 
                 <div className="order-details-title">
 
-                    <Package size={19} />
+                    <Package size={19}/>
 
                     Товари у замовленні
 
@@ -149,7 +150,7 @@ export default function OrderCard({
 
                             <div className="order-product-image">
 
-                                <ProductImage id={item.product_id} />
+                                <ProductImage id={item.product_id}/>
 
                             </div>
 
@@ -190,15 +191,10 @@ export default function OrderCard({
                         </span>
 
                         {order.status === 'held' && (
-
                             <span className="order-reservation">
-
-                                <Clock3 size={15} />
-
-                                Резерв до {formatDate(order.expires_at)}
-
+                                Залишилось
+                                <ReservationTimer expiresAt={order.expires_at}/>
                             </span>
-
                         )}
 
                     </div>

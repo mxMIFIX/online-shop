@@ -2,31 +2,24 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-
     width: 100%;
     max-width: 500px;
-
     margin: 50px auto;
     padding: 0 12px;
-
     text-align: center;
-
     animation: success-appear 0.4s ease;
 }
 
+/* Success icon */
+
 .success-icon {
     position: relative;
-
     display: grid;
     place-items: center;
-
     width: 112px;
     height: 112px;
-
     margin-bottom: 30px;
-
     border-radius: 50%;
-
     background: var(--primary-light);
     color: var(--primary);
 }
@@ -35,7 +28,6 @@
     position: absolute;
     top: -3px;
     right: -4px;
-
     color: #5095ff;
     transform: rotate(15deg);
 }
@@ -44,10 +36,11 @@
     position: absolute;
     bottom: 5px;
     left: 0;
-
     color: #ff91c2;
     transform: rotate(-15deg);
 }
+
+/* Heading */
 
 .order-success h1 {
     font-size: 34px;
@@ -57,25 +50,24 @@
 
 .success-description {
     margin-top: 12px;
-
     color: var(--text-secondary);
     font-size: 16px;
+    line-height: 1.5;
 }
+
+/* Order details */
 
 .success-details {
     display: flex;
     flex-direction: column;
     gap: 22px;
-
     width: 100%;
-
     margin: 34px 0 24px;
     padding: 26px;
-
-    background: white;
-
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
+    box-shadow: 0 3px 12px rgb(25 20 70 / 2%);
 }
 
 .success-details > div {
@@ -83,29 +75,47 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-
     font-size: 15px;
     text-align: left;
 }
 
-.success-details span {
+.success-details > div > span:first-child {
     color: var(--text-secondary);
 }
 
 .success-details strong {
     font-weight: 600;
     text-align: right;
+    overflow-wrap: anywhere;
 }
+
+/* Order status */
 
 .success-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 6px 12px;
-
     background: var(--primary-light);
     color: var(--primary);
-
     border-radius: 30px;
     font-size: 13px;
+    white-space: nowrap;
 }
+
+.success-details .success-status-expired {
+    background: #eff0f3;
+    color: var(--text-secondary);
+}
+
+/* Reservation timer */
+
+.success-details .reservation-timer {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Total */
 
 .success-total {
     padding-top: 22px;
@@ -116,24 +126,26 @@
     font-size: 24px;
     font-weight: 750;
     letter-spacing: -0.8px;
+    white-space: nowrap;
 }
+
+/* Buttons */
 
 .success-orders-button {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-
     width: 100%;
     padding: 17px;
-
     background: var(--primary);
     color: white;
-
     border-radius: 12px;
-
     font-size: 16px;
     font-weight: 600;
+    transition:
+            background-color var(--transition),
+            transform var(--transition);
 }
 
 .success-orders-button:hover {
@@ -141,15 +153,25 @@
     transform: translateY(-2px);
 }
 
+.success-orders-button:active {
+    transform: scale(0.98);
+}
+
+.success-orders-button svg {
+    transition: transform var(--transition);
+}
+
+.success-orders-button:hover svg {
+    transform: translateX(3px);
+}
+
 .success-catalog-button {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     margin-top: 18px;
     padding: 10px;
-
     color: var(--text-secondary);
     font-size: 15px;
 }
@@ -157,6 +179,16 @@
 .success-catalog-button:hover {
     color: var(--primary);
 }
+
+.success-catalog-button svg {
+    transition: transform var(--transition);
+}
+
+.success-catalog-button:hover svg {
+    transform: translateX(-3px);
+}
+
+/* Animation */
 
 @keyframes success-appear {
     from {
@@ -170,21 +202,85 @@
     }
 }
 
-@media (max-width: 600px) {
+/* Responsive */
 
+@media (max-width: 600px) {
     .order-success {
         margin: 24px auto;
+        padding: 0;
+    }
+
+    .success-icon {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 24px;
     }
 
     .order-success h1 {
         font-size: 27px;
+        letter-spacing: -1px;
+    }
+
+    .success-description {
+        font-size: 15px;
     }
 
     .success-details {
+        gap: 18px;
+        margin: 26px 0 20px;
         padding: 20px;
+        border-radius: 16px;
     }
 
     .success-details > div {
+        gap: 10px;
         font-size: 14px;
+    }
+
+    .success-total {
+        padding-top: 18px;
+    }
+
+    .success-total strong {
+        font-size: 21px;
+    }
+
+    .success-orders-button {
+        padding: 15px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+    .success-details {
+        padding: 16px;
+    }
+
+    .success-details > div {
+        flex-wrap: wrap;
+    }
+
+    .success-status {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .success-total strong {
+        font-size: 19px;
+    }
+}
+.success-icon-expired {
+    background: #eff0f3;
+    color: var(--text-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+    .order-success {
+        animation: none;
+    }
+
+    .success-orders-button,
+    .success-orders-button svg,
+    .success-catalog-button svg {
+        transition: none;
     }
 }

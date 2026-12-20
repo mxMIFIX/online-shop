@@ -14,7 +14,7 @@ import {
 
 import OrderCard from './OrderCard';
 
-import { getOrders } from '../api/orders';
+import { getOrders, getOrderById } from '../api/orders';
 import { ApiError } from '../api/client';
 
 import type { OrderDto } from '../../../shared/dto';
@@ -91,6 +91,64 @@ export default function OrdersPage({
         };
 
     }, [userId, retry]);
+
+    useEffect(() => {
+        let active = true;
+        let refreshing = false;
+
+        async function refreshExpiredOrders() {
+            if (refreshing || document.hidden) return;
+
+            const expired = orders.filter(order =>
+                order.status === 'held' &&
+                Date.parse(order.expires_at) <= Date.now(),
+            );
+
+            if (expired.length === 0) return;
+
+            refreshing = true;
+
+            try {
+                const results = await Promise.allSettled(
+                    expired.map(order =>
+                        getOrderById(userId, order.id),
+                    ),
+                );
+
+                if (!active) return;
+
+                const updated = new Map<string, OrderDto>();
+
+                for (const result of results) {
+                    if (
+                        result.status === 'fulfilled' &&
+                        result.value.status !== 'held'
+                    ) {
+                        updated.set(result.value.id, result.value);
+                    }
+                }
+
+                if (updated.size > 0) {
+                    setOrders(previous =>
+                        previous.map(order =>
+                            updated.get(order.id) ?? order,
+                        ),
+                    );
+                }
+            } finally {
+                refreshing = false;
+            }
+        }
+
+        const timer = window.setInterval(() => {
+            void refreshExpiredOrders();
+        }, 5000);
+
+        return () => {
+            active = false;
+            window.clearInterval(timer);
+        };
+    }, [orders, userId]);
 
     async function loadMore() {
 

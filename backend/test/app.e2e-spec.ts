@@ -1,24 +1,62 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
-import { AppModule } from './../src/app.module';
+import {
+  api,
+  expectProblemDetails,
+} from './helpers/api';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication;
+describe('System API', () => {
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+  it('GET /health returns 200 and server instance', async () => {
+    const response = await api
+        .get('/health')
+        .expect(200);
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    expect(response.body.status).toBe('ok');
+
+    expect(['app-a', 'app-b'])
+        .toContain(response.body.instance);
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it('returns a valid X-Request-ID', async () => {
+    const response = await api
+        .get('/health')
+        .expect(200);
+
+    expect(response.headers['x-request-id'])
+        .toMatch(/^[a-f0-9]{32}$/);
   });
+
+  it('returns the correct X-Instance-ID', async () => {
+    const response = await api
+        .get('/health')
+        .expect(200);
+
+    expect(response.headers['x-instance-id'])
+        .toBe(response.body.instance);
+  });
+
+  it('generates unique request identifiers', async () => {
+    const responses = await Promise.all(
+        Array.from(
+            { length: 10 },
+            () => api.get('/health').expect(200),
+        ),
+    );
+
+    const ids = responses.map(
+        response => response.headers['x-request-id'],
+    );
+
+    expect(new Set(ids).size).toBe(10);
+  });
+
+  it('returns 404 for an unknown route', async () => {
+    const response = await api
+        .get('/v1/unknown-route');
+
+    expectProblemDetails(response, 404);
+
+    expect(response.headers['x-request-id'])
+        .toBeTruthy();
+  });
+
 });

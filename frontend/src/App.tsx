@@ -290,7 +290,24 @@ function App() {
             return false;
         }
     }
+    async function returnToCatalog() {
+        setOrder(null);
+        setCurrentPage('catalog');
 
+        if (loading || checkoutLoading) return;
+
+        setLoading(true);
+
+        try {
+            const refreshed = await refreshProducts(true);
+
+            if (!refreshed) {
+                setError('Не вдалося оновити залишки товарів.');
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
     async function checkout() {
 
         if (
@@ -404,7 +421,14 @@ function App() {
         <>
             <Header
                 currentPage={currentPage}
-                onPageChange={setCurrentPage}
+                onPageChange={page => {
+                    if (page === 'catalog' && currentPage !== 'catalog') {
+                        void returnToCatalog();
+                        return;
+                    }
+
+                    setCurrentPage(page);
+                }}
                 userId={userId}
                 onUserChange={changeUser}
                 disabled={checkoutLoading}
@@ -415,12 +439,8 @@ function App() {
 
                     <OrderSuccess
                         order={order}
-
-                        onCatalog={() => {
-                            setOrder(null);
-                            setCurrentPage('catalog');
-                        }}
-
+                        userId={userId}
+                        onCatalog={returnToCatalog}
                         onOrders={() => {
                             setOrder(null);
                             setCurrentPage('orders');
@@ -432,7 +452,7 @@ function App() {
                     <OrdersPage
                         key={userId}
                         userId={userId}
-                        onCatalog={() => setCurrentPage('catalog')}
+                        onCatalog={returnToCatalog}
                     />
                 )}
 
