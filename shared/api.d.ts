@@ -45,10 +45,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Отримати власні замовлення */
+        /**
+         * Отримати власні замовлення
+         * @description Повертає список замовлень користувача з курсорною пагінацією.
+         */
         get: operations["getOrders"];
         put?: never;
-        /** Створити замовлення */
+        /**
+         * Створити замовлення
+         * @description Створює замовлення та резервує товари на 15 хвилин. Вартість визначається сервером на основі актуальних цін.
+         */
         post: operations["createOrder"];
         delete?: never;
         options?: never;
@@ -78,21 +84,35 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Product: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Ідентифікатор товару
+             */
             id: string;
+            /** @description Назва товару */
             title: string;
+            /** @description Ціна товару в копійках */
             price_minor: number;
-            /** @constant */
+            /**
+             * @description Валюта товару
+             * @constant
+             */
             currency: "UAH";
+            /** @description Доступна кількість товару на складі */
             stock: number;
         };
         ProductList: {
             items: components["schemas"]["Product"][];
+            /** @description Курсор наступної сторінки або null */
             next_cursor: string | null;
         };
         CreateOrderItem: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Ідентифікатор товару
+             */
             product_id: string;
+            /** @description Кількість одиниць товару */
             qty: number;
         };
         CreateOrder: {
@@ -100,42 +120,75 @@ export interface components {
             items: components["schemas"]["CreateOrderItem"][];
         };
         OrderLine: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Ідентифікатор товару
+             */
             product_id: string;
             /**
              * @description Назва товару
              * @example Mechanical Keyboard
              */
             title: string;
+            /** @description Кількість одиниць товару */
             qty: number;
+            /** @description Ціна одиниці товару на момент замовлення */
             unit_price_minor: number;
         };
         Order: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Ідентифікатор замовлення
+             */
             id: string;
-            /** @enum {string} */
+            /**
+             * @description Поточний стан замовлення
+             * @enum {string}
+             */
             status: "held" | "paid" | "shipped" | "expired" | "cancelled";
+            /** @description Загальна сума замовлення в копійках */
             total_minor: number;
-            /** @constant */
+            /**
+             * @description Валюта замовлення
+             * @constant
+             */
             currency: "UAH";
+            /** @description Версія замовлення */
             version: number;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Дата та час створення замовлення
+             */
             created_at: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Дата та час завершення резервування
+             */
             expires_at: string;
             items: components["schemas"]["OrderLine"][];
         };
         OrderList: {
             items: components["schemas"]["Order"][];
+            /** @description Курсор наступної сторінки або null */
             next_cursor: string | null;
         };
+        /** @description Стандартизований опис помилки відповідно до RFC 9457 */
         ProblemDetails: {
-            /** Format: uri-reference */
+            /**
+             * Format: uri-reference
+             * @description Тип проблеми
+             */
             type: string;
+            /** @description Коротка назва проблеми */
             title: string;
+            /** @description HTTP-код відповіді */
             status: number;
+            /** @description Детальний опис помилки */
             detail: string;
-            /** Format: uri-reference */
+            /**
+             * Format: uri-reference
+             * @description Ідентифікатор конкретного випадку помилки
+             */
             instance: string;
         };
     };
@@ -143,6 +196,8 @@ export interface components {
         /** @description Пошкоджений JSON або некоректний курсор */
         BadRequest: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -161,6 +216,8 @@ export interface components {
         /** @description Доступ заборонено */
         Forbidden: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -179,6 +236,8 @@ export interface components {
         /** @description Ресурс не знайдено */
         NotFound: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -197,6 +256,8 @@ export interface components {
         /** @description Недостатня кількість товару */
         Conflict: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -215,6 +276,8 @@ export interface components {
         /** @description Некоректні вхідні дані */
         ValidationError: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -233,6 +296,8 @@ export interface components {
         /** @description Внутрішня помилка сервера */
         InternalError: {
             headers: {
+                "X-Request-ID": components["headers"]["RequestId"];
+                "X-Instance-ID": components["headers"]["InstanceId"];
                 [name: string]: unknown;
             };
             content: {
@@ -251,11 +316,19 @@ export interface components {
     };
     parameters: {
         /**
-         * @description Ідентифікатор користувача до ЛР3
+         * @description Ідентифікатор користувача до впровадження автентифікації
          * @example 00000000-0000-4000-8000-000000000001
          */
         UserId: string;
-        /** @description Кількість елементів на сторінці */
+        /**
+         * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+         * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+         */
+        Traceparent: string;
+        /**
+         * @description Кількість елементів на сторінці
+         * @example 5
+         */
         Limit: number;
         /** @description Непрозорий курсор наступної сторінки */
         Cursor: string;
@@ -268,7 +341,7 @@ export interface components {
          */
         RequestId: string;
         /**
-         * @description Екземпляр сервера, що обробив запит
+         * @description Ідентифікатор екземпляра застосунку
          * @example app-a
          */
         InstanceId: string;
@@ -282,10 +355,10 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Контекст розподіленого трасування
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
                  * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
                  */
-                traceparent?: string;
+                traceparent?: components["parameters"]["Traceparent"];
             };
             path?: never;
             cookie?: never;
@@ -314,17 +387,27 @@ export interface operations {
                     };
                 };
             };
+            500: components["responses"]["InternalError"];
         };
     };
     getProducts: {
         parameters: {
             query?: {
-                /** @description Кількість елементів на сторінці */
+                /**
+                 * @description Кількість елементів на сторінці
+                 * @example 5
+                 */
                 limit?: components["parameters"]["Limit"];
                 /** @description Непрозорий курсор наступної сторінки */
                 cursor?: components["parameters"]["Cursor"];
             };
-            header?: never;
+            header?: {
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -333,6 +416,8 @@ export interface operations {
             /** @description Список товарів */
             200: {
                 headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -345,6 +430,13 @@ export interface operations {
                      *           "price_minor": 250000,
                      *           "currency": "UAH",
                      *           "stock": 100
+                     *         },
+                     *         {
+                     *           "id": "00000000-0000-4000-8000-000000000105",
+                     *           "title": "Mouse Pad",
+                     *           "price_minor": 45000,
+                     *           "currency": "UAH",
+                     *           "stock": 200
                      *         }
                      *       ],
                      *       "next_cursor": null
@@ -361,17 +453,25 @@ export interface operations {
     getOrders: {
         parameters: {
             query?: {
-                /** @description Кількість елементів на сторінці */
+                /**
+                 * @description Кількість елементів на сторінці
+                 * @example 5
+                 */
                 limit?: components["parameters"]["Limit"];
                 /** @description Непрозорий курсор наступної сторінки */
                 cursor?: components["parameters"]["Cursor"];
             };
             header: {
                 /**
-                 * @description Ідентифікатор користувача до ЛР3
+                 * @description Ідентифікатор користувача до впровадження автентифікації
                  * @example 00000000-0000-4000-8000-000000000001
                  */
                 "X-User-Id": components["parameters"]["UserId"];
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
             };
             path?: never;
             cookie?: never;
@@ -381,12 +481,32 @@ export interface operations {
             /** @description Список замовлень користувача */
             200: {
                 headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "items": [],
+                     *       "items": [
+                     *         {
+                     *           "id": "11111111-1111-4111-8111-111111111111",
+                     *           "status": "held",
+                     *           "total_minor": 45000,
+                     *           "currency": "UAH",
+                     *           "version": 1,
+                     *           "created_at": "2026-12-18T12:00:00Z",
+                     *           "expires_at": "2026-12-18T12:15:00Z",
+                     *           "items": [
+                     *             {
+                     *               "product_id": "00000000-0000-4000-8000-000000000105",
+                     *               "title": "Mouse Pad",
+                     *               "qty": 1,
+                     *               "unit_price_minor": 45000
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
                      *       "next_cursor": null
                      *     }
                      */
@@ -405,10 +525,15 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description Ідентифікатор користувача до ЛР3
+                 * @description Ідентифікатор користувача до впровадження автентифікації
                  * @example 00000000-0000-4000-8000-000000000001
                  */
                 "X-User-Id": components["parameters"]["UserId"];
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
             };
             path?: never;
             cookie?: never;
@@ -427,6 +552,8 @@ export interface operations {
                      * @example /v1/orders/11111111-1111-4111-8111-111111111111
                      */
                     Location: string;
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -434,17 +561,17 @@ export interface operations {
                      * @example {
                      *       "id": "11111111-1111-4111-8111-111111111111",
                      *       "status": "held",
-                     *       "total_minor": 250000,
+                     *       "total_minor": 45000,
                      *       "currency": "UAH",
                      *       "version": 1,
                      *       "created_at": "2026-12-18T12:00:00Z",
                      *       "expires_at": "2026-12-18T12:15:00Z",
                      *       "items": [
                      *         {
-                     *           "product_id": "00000000-0000-4000-8000-000000000101",
+                     *           "product_id": "00000000-0000-4000-8000-000000000105",
+                     *           "title": "Mouse Pad",
                      *           "qty": 1,
-                     *           "title": "Mechanical Keyboard",
-                     *           "unit_price_minor": 250000
+                     *           "unit_price_minor": 45000
                      *         }
                      *       ]
                      *     }
@@ -465,13 +592,21 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description Ідентифікатор користувача до ЛР3
+                 * @description Ідентифікатор користувача до впровадження автентифікації
                  * @example 00000000-0000-4000-8000-000000000001
                  */
                 "X-User-Id": components["parameters"]["UserId"];
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
             };
             path: {
-                /** @description Ідентифікатор замовлення */
+                /**
+                 * @description Ідентифікатор замовлення
+                 * @example 11111111-1111-4111-8111-111111111111
+                 */
                 id: string;
             };
             cookie?: never;
@@ -481,6 +616,8 @@ export interface operations {
             /** @description Інформація про замовлення */
             200: {
                 headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -488,17 +625,17 @@ export interface operations {
                      * @example {
                      *       "id": "11111111-1111-4111-8111-111111111111",
                      *       "status": "held",
-                     *       "total_minor": 250000,
+                     *       "total_minor": 45000,
                      *       "currency": "UAH",
                      *       "version": 1,
                      *       "created_at": "2026-12-18T12:00:00Z",
                      *       "expires_at": "2026-12-18T12:15:00Z",
                      *       "items": [
                      *         {
-                     *           "product_id": "00000000-0000-4000-8000-000000000101",
-                     *           "title": "Mechanical Keyboard",
+                     *           "product_id": "00000000-0000-4000-8000-000000000105",
+                     *           "title": "Mouse Pad",
                      *           "qty": 1,
-                     *           "unit_price_minor": 250000
+                     *           "unit_price_minor": 45000
                      *         }
                      *       ]
                      *     }

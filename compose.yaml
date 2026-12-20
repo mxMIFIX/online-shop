@@ -85,12 +85,18 @@ services:
   app-a:
     <<: *backend
 
+    ports:
+      - "127.0.0.1:8001:3000"
+
     environment:
       <<: *backend-environment
       INSTANCE_ID: app-a
 
   app-b:
     <<: *backend
+
+    ports:
+      - "127.0.0.1:8002:3000"
 
     environment:
       <<: *backend-environment

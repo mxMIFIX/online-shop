@@ -1,0 +1,36 @@
+web:
+  openapi: openapi.yaml
+  base: http://localhost:3000
+
+  items:
+    - О1.5
+    - О1.6
+    - Д1.4
+
+  role_names:
+    user: customer
+    staff: manager
+
+  instances:
+    app-a: http://127.0.0.1:8001
+    app-b: http://127.0.0.1:8002
+
+  services:
+    nginx: nginx
+    app-a: app-a
+    app-b: app-b
+    postgres: postgres
+
+  log_fields:
+    time: timestamp
+    instance: instance
+    route: route
+    status: status
+    duration: duration_ms
+
+dpc:
+  openapi: openapi.yaml
+  base: http://localhost:3000
+  items: []
+
+scenario: []

@@ -1,20 +1,23 @@
 openapi: 3.1.0
 
 info:
-  title: Online Shop API
-  description: API інтернет-магазину. Тема C13.
+  title: StarStore API
+  description: API інтернет-магазину StarStore. Тема C13.
   version: 1.0.0
 
 servers:
   - url: http://localhost:3000
     description: Nginx API Gateway
-security: [ ]
+
+security: []
 
 tags:
   - name: System
     description: Системні операції
+
   - name: Products
     description: Каталог товарів
+
   - name: Orders
     description: Керування замовленнями
 
@@ -22,20 +25,15 @@ paths:
 
   /health:
     get:
-      tags: [ System ]
+      tags: [System]
       summary: Перевірка працездатності сервера
       operationId: healthCheck
 
       parameters:
-        - name: traceparent
-          in: header
-          required: false
-          description: Контекст розподіленого трасування
-          schema:
-            type: string
-          example: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+        - $ref: '#/components/parameters/Traceparent'
 
       responses:
+
         '200':
           description: Сервер працює
 
@@ -49,7 +47,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [ status, instance ]
+                required: [status, instance]
 
                 properties:
                   status:
@@ -64,23 +62,36 @@ paths:
                 status: ok
                 instance: app-a
 
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /v1/products:
     get:
-      tags: [ Products ]
+      tags: [Products]
       summary: Отримати каталог товарів
       operationId: getProducts
 
       parameters:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Traceparent'
 
       responses:
+
         '200':
           description: Список товарів
+
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Instance-ID:
+              $ref: '#/components/headers/InstanceId'
+
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductList'
+
               example:
                 items:
                   - id: '00000000-0000-4000-8000-000000000101'
@@ -88,38 +99,56 @@ paths:
                     price_minor: 250000
                     currency: UAH
                     stock: 100
+
+                  - id: '00000000-0000-4000-8000-000000000105'
+                    title: Mouse Pad
+                    price_minor: 45000
+                    currency: UAH
+                    stock: 200
+
                 next_cursor: null
 
         '400':
           $ref: '#/components/responses/BadRequest'
+
         '422':
           $ref: '#/components/responses/ValidationError'
+
         '500':
           $ref: '#/components/responses/InternalError'
 
   /v1/orders:
 
     post:
-      tags: [ Orders ]
+      tags: [Orders]
       summary: Створити замовлення
       operationId: createOrder
+      x-course: main
+
+      description: >
+        Створює замовлення та резервує товари на 15 хвилин.
+        Вартість визначається сервером на основі актуальних цін.
 
       parameters:
         - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Traceparent'
 
       requestBody:
         required: true
+
         content:
           application/json:
+
             schema:
               $ref: '#/components/schemas/CreateOrder'
 
             examples:
-              singleProduct:
-                summary: Замовлення одного товару
+
+              normal:
+                summary: Успішне створення замовлення
                 value:
                   items:
-                    - product_id: '00000000-0000-4000-8000-000000000101'
+                    - product_id: '00000000-0000-4000-8000-000000000105'
                       qty: 1
 
               multipleProducts:
@@ -131,11 +160,27 @@ paths:
                     - product_id: '00000000-0000-4000-8000-000000000102'
                       qty: 2
 
+              missing:
+                summary: Товар не існує
+                value:
+                  items:
+                    - product_id: 'ffffffff-ffff-4fff-8fff-ffffffffffff'
+                      qty: 1
+
+              outOfStock:
+                summary: Товар відсутній на складі
+                value:
+                  items:
+                    - product_id: '00000000-0000-4000-8000-000000000106'
+                      qty: 1
+
       responses:
+
         '201':
           description: Замовлення успішно створено
 
           headers:
+
             Location:
               description: Адреса створеного замовлення
               required: true
@@ -143,77 +188,122 @@ paths:
                 type: string
               example: /v1/orders/11111111-1111-4111-8111-111111111111
 
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+
+            X-Instance-ID:
+              $ref: '#/components/headers/InstanceId'
+
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
+
               example:
                 id: '11111111-1111-4111-8111-111111111111'
                 status: held
-                total_minor: 250000
+                total_minor: 45000
                 currency: UAH
                 version: 1
                 created_at: '2026-12-18T12:00:00Z'
                 expires_at: '2026-12-18T12:15:00Z'
                 items:
-                  - product_id: '00000000-0000-4000-8000-000000000101'
+                  - product_id: '00000000-0000-4000-8000-000000000105'
+                    title: Mouse Pad
                     qty: 1
-                    title: Mechanical Keyboard
-                    unit_price_minor: 250000
+                    unit_price_minor: 45000
 
         '400':
           $ref: '#/components/responses/BadRequest'
+
         '403':
           $ref: '#/components/responses/Forbidden'
+
         '404':
           $ref: '#/components/responses/NotFound'
+
         '409':
           $ref: '#/components/responses/Conflict'
+
         '422':
           $ref: '#/components/responses/ValidationError'
+
         '500':
           $ref: '#/components/responses/InternalError'
 
     get:
-      tags: [ Orders ]
+      tags: [Orders]
       summary: Отримати власні замовлення
       operationId: getOrders
+      x-course: list
+
+      description: >
+        Повертає список замовлень користувача
+        з курсорною пагінацією.
 
       parameters:
         - $ref: '#/components/parameters/UserId'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Traceparent'
 
       responses:
+
         '200':
           description: Список замовлень користувача
+
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Instance-ID:
+              $ref: '#/components/headers/InstanceId'
+
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderList'
+
               example:
-                items: [ ]
+                items:
+                  - id: '11111111-1111-4111-8111-111111111111'
+                    status: held
+                    total_minor: 45000
+                    currency: UAH
+                    version: 1
+                    created_at: '2026-12-18T12:00:00Z'
+                    expires_at: '2026-12-18T12:15:00Z'
+                    items:
+                      - product_id: '00000000-0000-4000-8000-000000000105'
+                        title: Mouse Pad
+                        qty: 1
+                        unit_price_minor: 45000
                 next_cursor: null
 
         '400':
           $ref: '#/components/responses/BadRequest'
+
         '403':
           $ref: '#/components/responses/Forbidden'
+
         '404':
           $ref: '#/components/responses/NotFound'
+
         '422':
           $ref: '#/components/responses/ValidationError'
+
         '500':
           $ref: '#/components/responses/InternalError'
 
   /v1/orders/{id}:
     get:
-      tags: [ Orders ]
+      tags: [Orders]
       summary: Отримати замовлення за ідентифікатором
       operationId: getOrderById
+      x-course: object
 
       parameters:
         - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Traceparent'
 
         - name: id
           in: path
@@ -222,67 +312,52 @@ paths:
           schema:
             type: string
             format: uuid
+          example: '11111111-1111-4111-8111-111111111111'
 
       responses:
+
         '200':
           description: Інформація про замовлення
+
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Instance-ID:
+              $ref: '#/components/headers/InstanceId'
+
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
+
               example:
                 id: '11111111-1111-4111-8111-111111111111'
                 status: held
-                total_minor: 250000
+                total_minor: 45000
                 currency: UAH
                 version: 1
                 created_at: '2026-12-18T12:00:00Z'
                 expires_at: '2026-12-18T12:15:00Z'
                 items:
-                  - product_id: '00000000-0000-4000-8000-000000000101'
-                    title: Mechanical Keyboard
+                  - product_id: '00000000-0000-4000-8000-000000000105'
+                    title: Mouse Pad
                     qty: 1
-                    unit_price_minor: 250000
+                    unit_price_minor: 45000
 
         '403':
           $ref: '#/components/responses/Forbidden'
+
         '404':
           $ref: '#/components/responses/NotFound'
+
         '422':
           $ref: '#/components/responses/ValidationError'
+
         '500':
           $ref: '#/components/responses/InternalError'
 
 components:
 
-  parameters:
-
-    UserId:
-      name: X-User-Id
-      in: header
-      required: true
-      description: Ідентифікатор користувача до ЛР3
-      schema:
-        type: string
-        format: uuid
-      example: '00000000-0000-4000-8000-000000000001'
-
-    Limit:
-      name: limit
-      in: query
-      description: Кількість елементів на сторінці
-      schema:
-        type: integer
-        minimum: 1
-        maximum: 50
-        default: 10
-
-    Cursor:
-      name: cursor
-      in: query
-      description: Непрозорий курсор наступної сторінки
-      schema:
-        type: string
   headers:
 
     RequestId:
@@ -290,71 +365,137 @@ components:
       required: true
       schema:
         type: string
-        pattern: '^[a-f0-9]{32}$'
       example: '4a6fb931cb91476c8328cde84c75ad83'
 
     InstanceId:
-      description: Екземпляр сервера, що обробив запит
+      description: Ідентифікатор екземпляра застосунку
       required: true
       schema:
         type: string
       example: app-a
+
+  parameters:
+
+    UserId:
+      name: X-User-Id
+      in: header
+      required: true
+      description: Ідентифікатор користувача до впровадження автентифікації
+      schema:
+        type: string
+        format: uuid
+      example: '00000000-0000-4000-8000-000000000001'
+
+    Traceparent:
+      name: traceparent
+      in: header
+      required: false
+      description: >
+        Контекст розподіленого трасування W3C Trace Context.
+        Некоректне значення ігнорується.
+      schema:
+        type: string
+      example: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Кількість елементів на сторінці
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+      example: 5
+
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Непрозорий курсор наступної сторінки
+      schema:
+        type: string
+
   schemas:
 
     Product:
       type: object
-      required: [ id, title, price_minor, currency, stock ]
+
+      required:
+        - id
+        - title
+        - price_minor
+        - currency
+        - stock
 
       properties:
+
         id:
           type: string
           format: uuid
+          description: Ідентифікатор товару
+
         title:
           type: string
           maxLength: 200
+          description: Назва товару
+
         price_minor:
           type: integer
           minimum: 0
+          description: Ціна товару в копійках
+
         currency:
           type: string
           const: UAH
+          description: Валюта товару
+
         stock:
           type: integer
           minimum: 0
+          description: Доступна кількість товару на складі
 
     ProductList:
       type: object
-      required: [ items, next_cursor ]
+      required: [items, next_cursor]
 
       properties:
+
         items:
           type: array
           items:
             $ref: '#/components/schemas/Product'
 
         next_cursor:
-          type: [ string, 'null' ]
+          type: [string, 'null']
+          description: Курсор наступної сторінки або null
 
     CreateOrderItem:
       type: object
       additionalProperties: false
-      required: [ product_id, qty ]
+      required: [product_id, qty]
 
       properties:
+
         product_id:
           type: string
           format: uuid
+          description: Ідентифікатор товару
+
         qty:
           type: integer
           minimum: 1
           maximum: 100
+          description: Кількість одиниць товару
 
     CreateOrder:
       type: object
       additionalProperties: false
-      required: [ items ]
+      required: [items]
 
       properties:
+
         items:
           type: array
           minItems: 1
@@ -365,22 +506,34 @@ components:
 
     OrderLine:
       type: object
-      required: [ product_id, title, qty, unit_price_minor ]
+
+      required:
+        - product_id
+        - title
+        - qty
+        - unit_price_minor
 
       properties:
+
         product_id:
           type: string
           format: uuid
+          description: Ідентифікатор товару
+
         title:
           type: string
           description: Назва товару
           example: Mechanical Keyboard
+
         qty:
           type: integer
           minimum: 1
+          description: Кількість одиниць товару
+
         unit_price_minor:
           type: integer
           minimum: 0
+          description: Ціна одиниці товару на момент замовлення
 
     Order:
       type: object
@@ -396,12 +549,15 @@ components:
         - items
 
       properties:
+
         id:
           type: string
           format: uuid
+          description: Ідентифікатор замовлення
 
         status:
           type: string
+          description: Поточний стан замовлення
           enum:
             - held
             - paid
@@ -412,22 +568,27 @@ components:
         total_minor:
           type: integer
           minimum: 0
+          description: Загальна сума замовлення в копійках
 
         currency:
           type: string
           const: UAH
+          description: Валюта замовлення
 
         version:
           type: integer
           minimum: 1
+          description: Версія замовлення
 
         created_at:
           type: string
           format: date-time
+          description: Дата та час створення замовлення
 
         expires_at:
           type: string
           format: date-time
+          description: Дата та час завершення резервування
 
         items:
           type: array
@@ -437,43 +598,70 @@ components:
 
     OrderList:
       type: object
-      required: [ items, next_cursor ]
+      required: [items, next_cursor]
 
       properties:
+
         items:
           type: array
           items:
             $ref: '#/components/schemas/Order'
 
         next_cursor:
-          type: [ string, 'null' ]
+          type: [string, 'null']
+          description: Курсор наступної сторінки або null
 
     ProblemDetails:
       type: object
-      required: [ type, title, status, detail, instance ]
+      description: Стандартизований опис помилки відповідно до RFC 9457
+
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
 
       properties:
+
         type:
           type: string
           format: uri-reference
+          description: Тип проблеми
+
         title:
           type: string
+          description: Коротка назва проблеми
+
         status:
           type: integer
+          description: HTTP-код відповіді
+
         detail:
           type: string
+          description: Детальний опис помилки
+
         instance:
           type: string
           format: uri-reference
+          description: Ідентифікатор конкретного випадку помилки
 
   responses:
 
     BadRequest:
       description: Пошкоджений JSON або некоректний курсор
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Bad Request
@@ -483,10 +671,18 @@ components:
 
     Forbidden:
       description: Доступ заборонено
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Forbidden
@@ -496,10 +692,18 @@ components:
 
     NotFound:
       description: Ресурс не знайдено
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Not Found
@@ -509,10 +713,18 @@ components:
 
     Conflict:
       description: Недостатня кількість товару
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Conflict
@@ -522,10 +734,18 @@ components:
 
     ValidationError:
       description: Некоректні вхідні дані
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Unprocessable Content
@@ -535,10 +755,18 @@ components:
 
     InternalError:
       description: Внутрішня помилка сервера
+
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Instance-ID:
+          $ref: '#/components/headers/InstanceId'
+
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
+
           example:
             type: 'about:blank'
             title: Internal Server Error
