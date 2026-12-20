@@ -30,7 +30,10 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
         let detail = 'Internal server error';
 
-        if (exception instanceof HttpException && status < 500) {
+        if (
+            exception instanceof HttpException &&
+            (status < 500 || status === 503)
+        ) {
             const error = exception.getResponse();
 
             if (typeof error === 'string') {
