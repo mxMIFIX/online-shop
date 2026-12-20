@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
-import Header, {USERS} from './components/Header';
+import Header from './components/Header';
+import { USERS } from './constants/users';
 import {
     ArrowDownWideNarrow,
     ChevronDown,

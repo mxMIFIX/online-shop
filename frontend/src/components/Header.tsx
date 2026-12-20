@@ -7,19 +7,7 @@ import {
 } from 'lucide-react';
 
 import '../styles/header.css';
-
-export const USERS = [
-    {
-        id: '00000000-0000-4000-8000-000000000001',
-        name: 'Покупець 1',
-        initials: 'П1',
-    },
-    {
-        id: '00000000-0000-4000-8000-000000000002',
-        name: 'Покупець 2',
-        initials: 'П2',
-    },
-];
+import { USERS } from '../constants/users';
 
 export type Page = 'catalog' | 'orders' | 'success';
 
