@@ -1,4 +1,5 @@
 import 'dotenv/config';
+
 import { DataSourceOptions } from 'typeorm';
 import { join } from 'node:path';
 
@@ -7,8 +8,10 @@ import { Product } from './entities/product.entity';
 import { Stock } from './entities/stock.entity';
 import { ShopOrder } from './entities/order.entity';
 import { OrderLine } from './entities/order-line.entity';
+import { OrderRequest } from './entities/order-request.entity';
 
 export const databaseConfig: DataSourceOptions = {
+
     type: 'postgres',
 
     host: process.env.DB_HOST,
@@ -23,6 +26,7 @@ export const databaseConfig: DataSourceOptions = {
         Stock,
         ShopOrder,
         OrderLine,
+        OrderRequest,
     ],
 
     migrations: [
