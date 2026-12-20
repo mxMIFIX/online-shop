@@ -261,7 +261,18 @@ export interface components {
         Cursor: string;
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /**
+         * @description Унікальний ідентифікатор HTTP-запиту
+         * @example 4a6fb931cb91476c8328cde84c75ad83
+         */
+        RequestId: string;
+        /**
+         * @description Екземпляр сервера, що обробив запит
+         * @example app-a
+         */
+        InstanceId: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -269,7 +280,13 @@ export interface operations {
     healthCheck: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /**
+                 * @description Контекст розподіленого трасування
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -278,17 +295,22 @@ export interface operations {
             /** @description Сервер працює */
             200: {
                 headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "status": "ok"
+                     *       "status": "ok",
+                     *       "instance": "app-a"
                      *     }
                      */
                     "application/json": {
                         /** @constant */
                         status: "ok";
+                        /** @example app-a */
+                        instance: string;
                     };
                 };
             };

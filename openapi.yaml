@@ -7,10 +7,7 @@ info:
 
 servers:
   - url: http://localhost:3000
-    description: Локальний сервер
-  - url: http://localhost:8080
-    description: Nginx
-
+    description: Nginx API Gateway
 security: [ ]
 
 tags:
@@ -29,20 +26,43 @@ paths:
       summary: Перевірка працездатності сервера
       operationId: healthCheck
 
+      parameters:
+        - name: traceparent
+          in: header
+          required: false
+          description: Контекст розподіленого трасування
+          schema:
+            type: string
+          example: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+
       responses:
         '200':
           description: Сервер працює
+
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Instance-ID:
+              $ref: '#/components/headers/InstanceId'
+
           content:
             application/json:
               schema:
                 type: object
-                required: [ status ]
+                required: [ status, instance ]
+
                 properties:
                   status:
                     type: string
                     const: ok
+
+                  instance:
+                    type: string
+                    example: app-a
+
               example:
                 status: ok
+                instance: app-a
 
   /v1/products:
     get:
@@ -263,7 +283,22 @@ components:
       description: Непрозорий курсор наступної сторінки
       schema:
         type: string
+  headers:
 
+    RequestId:
+      description: Унікальний ідентифікатор HTTP-запиту
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-f0-9]{32}$'
+      example: '4a6fb931cb91476c8328cde84c75ad83'
+
+    InstanceId:
+      description: Екземпляр сервера, що обробив запит
+      required: true
+      schema:
+        type: string
+      example: app-a
   schemas:
 
     Product:
