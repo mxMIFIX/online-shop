@@ -6,7 +6,10 @@ import {
     setTimeout as sleep,
 } from 'node:timers/promises';
 
-import { writeFile } from 'node:fs/promises';
+import {
+    mkdir,
+    writeFile,
+} from 'node:fs/promises';
 
 const token = process.env.API_TOKEN;
 
@@ -284,8 +287,12 @@ console.table({
     full,
 });
 
+await mkdir('experiments/latest', {
+    recursive: true,
+});
+
 await writeFile(
-    'dpc-load-result.json',
+    'experiments/latest/dpc-load-result.json',
     JSON.stringify({
         summary,
         warmup,

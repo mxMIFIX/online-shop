@@ -50,4 +50,19 @@ dpc:
     - in_flight
     - rejected
 
-scenario: []
+scenario:
+
+  - name: web-catalog
+    part: web
+    method: GET
+    path: /v1/products?limit=50
+    status: 200
+
+  - name: dpc-stock
+    part: dpc
+    method: GET
+    path: /v1/stock/00000000-0000-4000-8000-000000000105
+    status: 200
+    expect:
+      product_id: '00000000-0000-4000-8000-000000000105'
+      invariant_ok: true

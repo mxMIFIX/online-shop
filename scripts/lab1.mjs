@@ -133,11 +133,10 @@ async function result({ id }) {
     throw new Error('Timeout ' + id);
 }
 
-// 20.2. Race condition
 
 async function race() {
 
-    console.log('\n20.2. Race condition');
+    console.log('\nRace condition');
 
     const buyers = [1, 2, 3];
 
@@ -223,11 +222,10 @@ async function race() {
     console.log('PASS: stock synchronization');
 }
 
-// 20.3. Little's law
 
 async function little() {
 
-    console.log("\n20.3. Little's law");
+    console.log("\nLittle's law");
 
     const rows = [];
     const samples = [];
@@ -348,11 +346,10 @@ async function little() {
     console.log("Little's law measurement completed");
 }
 
-// 20.4. Web + DPC
 
 async function joint() {
 
-    console.log('\n20.4. Web and DPC integration');
+    console.log('\nWeb and DPC integration');
 
     await sql(`
         UPDATE stock
@@ -401,11 +398,10 @@ async function joint() {
     console.log('PASS: shared stock');
 }
 
-// 20.4. Graceful shutdown
 
 async function shutdown() {
 
-    console.log('\n20.4. Graceful shutdown');
+    console.log('\nGraceful shutdown');
 
     const batch = n =>
         Promise.all(
@@ -631,11 +627,110 @@ async function cleanup() {
     }
 }
 
-// Main
+async function webRace() {
 
+    const requests = 100;
+    const initial = 10;
+
+    const reserved = async () => {
+
+        const { rows } = await sql(`
+            SELECT COALESCE(SUM(qty), 0)::int AS units
+            FROM order_lines
+            WHERE product_id = $1
+        `);
+
+        return rows[0].units;
+    };
+
+    const before = await reserved();
+
+    await sql(`
+        UPDATE stock
+        SET qty = $2
+        WHERE product_id = $1
+    `, [product, initial]);
+
+    async function buy() {
+
+        const r = await fetch(web + '/v1/orders', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Id': customer,
+            },
+
+            body: JSON.stringify({
+                items: [
+                    {
+                        product_id: product,
+                        qty: 1,
+                    },
+                ],
+            }),
+
+            signal: AbortSignal.timeout(30000),
+        });
+
+        const data = await r.json();
+
+        if (r.status === 201) {
+            assert.equal(data.status, 'held');
+        }
+
+        if (r.status === 409) {
+            assert.equal(data.status, 409);
+        }
+
+        return r.status;
+    }
+
+    const results = await Promise.allSettled(
+        Array.from(
+            { length: requests },
+            buy,
+        ),
+    );
+
+    const count = code =>
+        results.filter(r =>
+            r.status === 'fulfilled' &&
+            r.value === code,
+        ).length;
+
+    const created = count(201);
+
+    const conflicts = count(409);
+
+    const left = await stock();
+
+    const units = await reserved() - before;
+
+    report.webRace = {
+        requests,
+        initial,
+        created,
+        conflicts,
+        left,
+        units,
+        unexpected: requests - created - conflicts,
+    };
+
+    console.table(report.webRace);
+
+    assert.equal(created, initial);
+
+    assert.equal(conflicts, requests - initial);
+
+    assert.equal(units, created);
+
+    assert.equal(left, 0);
+}
 let created = false;
 
-await mkdir('experiments/lab1', {
+await mkdir('experiments/latest', {
     recursive: true,
 });
 
@@ -670,6 +765,8 @@ try {
 
     await joint();
 
+    await webRace();
+
     await shutdown();
 
     console.log('\nChecks complete');
@@ -687,7 +784,7 @@ try {
         await db.end();
 
         await writeFile(
-            'experiments/lab1/results.json',
+            'experiments/latest/results.json',
             JSON.stringify(report, null, 2),
         );
     }

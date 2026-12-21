@@ -1,8 +1,31 @@
+# Dependencies
 node_modules/
+
+# Build
 dist/
+coverage/
+*.tsbuildinfo
+
+# Environment
 .env
 .env.*
 !.env.example
+
+# IDE
 .idea/
-coverage/
+.vscode/
+
+# Logs
 *.log
+
+# Local experiments
+experiments/latest/
+/dpc-load-result.json
+
+# Archives
+*.zip
+*.rar
+
+# Operating system
+.DS_Store
+Thumbs.db

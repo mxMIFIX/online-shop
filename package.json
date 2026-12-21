@@ -5,7 +5,20 @@
   "main": "index.js",
   "scripts": {
     "api:lint": "redocly lint openapi.yaml",
-    "api:generate": "openapi-typescript openapi.yaml -o shared/api.d.ts"
+    "api:lint:dpc": "redocly lint dpc/openapi.yaml",
+    "api:generate": "openapi-typescript openapi.yaml -o shared/api.d.ts",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "test:unit": "npm --prefix backend test -- --runInBand",
+    "test:web": "npm --prefix backend run test:e2e -- --runInBand",
+    "test:dpc": "node --env-file=.env scripts/test-dpc.mjs",
+    "experiment:load": "node --env-file=.env scripts/dpc-load.mjs",
+    "experiment:lab1": "node --env-file=.env scripts/lab1.mjs",
+    "check:code": "npm run api:lint && npm run api:lint:dpc && npm run lint:frontend && npm run build:backend && npm run build:frontend",
+    "check:tests": "npm run test:unit && npm run test:web && npm run test:dpc",
+    "check:experiments": "npm run experiment:load && npm run experiment:lab1",
+    "check:lab1": "npm run check:code && npm run check:tests && npm run check:experiments"
   },
   "repository": {
     "type": "git",
