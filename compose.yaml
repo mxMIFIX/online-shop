@@ -29,7 +29,7 @@ x-backend: &backend
       - CMD
       - node
       - -e
-      - "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      - "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
     interval: 10s
     timeout: 5s
     retries: 5
@@ -101,6 +101,25 @@ services:
     environment:
       <<: *backend-environment
       INSTANCE_ID: app-b
+
+  api:
+    <<: *backend
+
+    command:
+      - node
+      - dist/dpc/main.js
+
+    ports:
+      - "127.0.0.1:8000:3000"
+
+    environment:
+      <<: *backend-environment
+      INSTANCE_ID: api
+      API_TOKEN: ${API_TOKEN:?API_TOKEN is required}
+      QUEUE_CAPACITY: ${QUEUE_CAPACITY:-20}
+      WORKERS: ${WORKERS:-3}
+
+    stop_grace_period: 60s
 
   nginx:
     image: nginx:alpine

@@ -1,0 +1,429 @@
+openapi: 3.1.0
+
+info:
+  title: StarStore Marketplace API
+  version: 1.0.0
+  description: Асинхронне оброблення замовлень маркетплейсів
+
+servers:
+  - url: http://localhost:8000
+    description: DPC API
+
+security:
+  - apiToken: []
+
+paths:
+
+  /health:
+    get:
+      operationId: dpcHealth
+      summary: Перевірка працездатності сервісу
+      security: []
+
+      responses:
+        '200':
+          description: Сервіс доступний
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, instance]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  instance:
+                    type: string
+              example:
+                status: ok
+                instance: api
+
+  /metrics:
+    get:
+      operationId: dpcMetrics
+      summary: Метрики оброблення заявок
+      security: []
+
+      responses:
+        '200':
+          description: Показники черги та часу оброблення
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Metrics'
+
+  /metrics/prom:
+    get:
+      operationId: dpcPrometheusMetrics
+      summary: Метрики у форматі Prometheus
+      security: []
+
+      responses:
+        '200':
+          description: Текстові метрики
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /v1/order-requests:
+    post:
+      operationId: submitMarketplaceOrder
+      summary: Додати заявку до черги
+      x-course: receiver
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+
+            examples:
+
+              normal:
+                summary: Звичайне замовлення
+                value:
+                  order_id: '{uuid}'
+                  product_id: '00000000-0000-4000-8000-000000000105'
+                  qty: 1
+
+              antifraud:
+                summary: Перевищення ліміту антифроду
+                value:
+                  order_id: '11111111-1111-4111-8111-111111111111'
+                  product_id: '00000000-0000-4000-8000-000000000105'
+                  qty: 51
+
+      responses:
+
+        '202':
+          description: Заявку прийнято
+
+          headers:
+            Location:
+              required: true
+              description: Адреса стану заявки
+              schema:
+                type: string
+
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestState'
+
+              example:
+                id: '11111111-1111-4111-8111-111111111111'
+                state: queued
+
+        '400':
+          $ref: '#/components/responses/Error'
+
+        '401':
+          $ref: '#/components/responses/Error'
+
+        '404':
+          $ref: '#/components/responses/Error'
+
+        '409':
+          $ref: '#/components/responses/Error'
+
+        '422':
+          $ref: '#/components/responses/Error'
+
+        '429':
+          description: Черга заповнена
+
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: integer
+                minimum: 1
+
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+        '503':
+          description: Сервіс завершує роботу
+
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: integer
+                minimum: 1
+
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+        '500':
+          $ref: '#/components/responses/Error'
+
+  /v1/order-requests/{id}:
+    get:
+      operationId: readMarketplaceOrder
+      summary: Отримати стан заявки
+      x-course: request-state
+
+      parameters:
+        - $ref: '#/components/parameters/Id'
+
+      responses:
+
+        '200':
+          description: Поточний стан заявки
+
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestState'
+
+        '400':
+          $ref: '#/components/responses/Error'
+
+        '401':
+          $ref: '#/components/responses/Error'
+
+        '404':
+          $ref: '#/components/responses/Error'
+
+        '500':
+          $ref: '#/components/responses/Error'
+
+  /v1/stock/{id}:
+    get:
+      operationId: readStock
+      summary: Отримати залишок товару
+      x-course: resource-state
+
+      parameters:
+        - $ref: '#/components/parameters/Id'
+
+      responses:
+
+        '200':
+          description: Стан складу
+
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+
+              example:
+                product_id: '00000000-0000-4000-8000-000000000105'
+                qty: 200
+                invariant_ok: true
+
+        '400':
+          $ref: '#/components/responses/Error'
+
+        '401':
+          $ref: '#/components/responses/Error'
+
+        '404':
+          $ref: '#/components/responses/Error'
+
+        '500':
+          $ref: '#/components/responses/Error'
+
+components:
+
+  securitySchemes:
+
+    apiToken:
+      type: http
+      scheme: bearer
+
+  parameters:
+
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+
+    OrderRequest:
+      type: object
+      additionalProperties: false
+
+      required:
+        - order_id
+        - product_id
+        - qty
+
+      properties:
+
+        order_id:
+          type: string
+          format: uuid
+
+        product_id:
+          type: string
+          format: uuid
+
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 100
+
+    RequestState:
+      type: object
+      required: [id, state]
+
+      properties:
+
+        id:
+          type: string
+          format: uuid
+
+        state:
+          type: string
+          enum:
+            - queued
+            - processing
+            - done
+            - rejected
+            - failed
+
+        product_id:
+          type: string
+          format: uuid
+
+        qty:
+          type: integer
+
+        reason:
+          type: [string, 'null']
+
+        paid_minor:
+          type: [string, 'null']
+
+        currency:
+          type: string
+
+        created_at:
+          type: string
+          format: date-time
+
+        received_ms:
+          type: number
+
+        started_ms:
+          type: [number, 'null']
+
+        finished_ms:
+          type: [number, 'null']
+
+        delivered_ms:
+          type: [number, 'null']
+
+        queue_ms:
+          type: [number, 'null']
+
+        processing_ms:
+          type: [number, 'null']
+
+        delivery_ms:
+          type: [number, 'null']
+
+    Stock:
+      type: object
+      required: [product_id, qty, invariant_ok]
+
+      properties:
+
+        product_id:
+          type: string
+          format: uuid
+
+        qty:
+          type: integer
+          minimum: 0
+
+        invariant_ok:
+          type: boolean
+
+    Metrics:
+      type: object
+
+      properties:
+
+        workers:
+          type: integer
+
+        capacity:
+          type: integer
+
+        queue_length:
+          type: integer
+
+        in_flight:
+          type: integer
+
+        rejected:
+          type: integer
+
+        samples:
+          type: integer
+
+        latency_ms:
+          type: object
+          description: >
+            Перцентилі часу роботи обробників
+            за останні 1000 завершених викликів.
+
+          properties:
+            p50:
+              type: [number, 'null']
+
+            p95:
+              type: [number, 'null']
+
+            p99:
+              type: [number, 'null']
+
+    Problem:
+      type: object
+
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+
+      properties:
+
+        type:
+          type: string
+
+        title:
+          type: string
+
+        status:
+          type: integer
+
+        detail:
+          type: string
+
+        instance:
+          type: string
+
+  responses:
+
+    Error:
+      description: Помилка оброблення запиту
+
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
