@@ -2,8 +2,8 @@ openapi: 3.1.0
 
 info:
   title: StarStore Marketplace API
-  version: 1.0.0
-  description: Асинхронне оброблення замовлень маркетплейсів
+  version: 1.1.0
+  description: Асинхронне оброблення замовлень та планування відвантажень
 
 servers:
   - url: http://localhost:8000
@@ -13,6 +13,63 @@ security:
   - apiToken: []
 
 paths:
+  /v1/compute:
+    post:
+      operationId: computeDailyOrders
+      summary: Інтегрування інтенсивності замовлень методом середніх прямокутників
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeInput'
+      responses:
+        '200':
+          description: Чисельний результат та перевірка точності
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeResult'
+        '401':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+
+  /v1/histogram:
+    get:
+      operationId: orderPositionsHistogram
+      summary: Розподіл замовлень за кількістю позицій
+      parameters:
+        - name: workers
+          in: query
+          schema: { type: integer, enum: [1, 2, 4], default: 4 }
+      responses:
+        '200':
+          description: Кількість замовлень для кожного числа позицій
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workers, orders, bins, sequential, matches]
+                properties:
+                  workers: { type: integer }
+                  orders: { type: integer }
+                  bins: { type: object, additionalProperties: { type: integer } }
+                  sequential: { type: object, additionalProperties: { type: integer } }
+                  matches: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+
 
   /health:
     get:
@@ -250,6 +307,50 @@ components:
         format: uuid
 
   schemas:
+    ComputeInput:
+      type: object
+      additionalProperties: false
+      description: a < b, n ≥ workers. Режим unsafe лише для досліду з втратою оновлень.
+      required: [a, b, n, workers, method, order]
+      properties:
+        a: { type: number, minimum: 0, exclusiveMaximum: 24, example: 0 }
+        b: { type: number, exclusiveMinimum: 0, maximum: 24, example: 24 }
+        n: { type: integer, minimum: 1, maximum: 64000000, example: 100003 }
+        workers: { type: integer, enum: [1, 2, 4] }
+        method: { type: string, enum: [midpoint] }
+        order: { type: string, enum: [forward, reverse], description: Порядок додавання локальних сум }
+        mode: { type: string, enum: [local, locked, unsafe], default: local }
+        start_method: { type: string, enum: [spawn, fork], default: spawn }
+        profile: { type: boolean, default: false }
+
+    ComputeResult:
+      type: object
+      required: [a, b, n, method, order, workers, mode, start_method, value, reference, error, bound, rounding, tolerance, accurate, elapsed_ms]
+      properties:
+        a: { type: number }
+        b: { type: number }
+        n: { type: integer }
+        method: { type: string }
+        order: { type: string }
+        workers: { type: integer }
+        mode: { type: string }
+        start_method: { type: string }
+        value: { type: number }
+        reference: { type: number }
+        error: { type: number }
+        bound: { type: number }
+        rounding: { type: number }
+        tolerance: { type: number }
+        accurate: { type: boolean }
+        elapsed_ms: { type: number }
+        profile:
+          type: object
+          required: [startup_ms, parallel_ms, finish_ms]
+          properties:
+            startup_ms: { type: number }
+            parallel_ms: { type: number }
+            finish_ms: { type: number }
+
 
     OrderRequest:
       type: object
