@@ -26,6 +26,8 @@ async function bootstrap() {
       'Location',
       'X-Request-ID',
       'X-Instance-ID',
+      'Idempotency-Replayed',
+      'Retry-After',
     ],
   });
 

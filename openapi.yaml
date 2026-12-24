@@ -128,8 +128,19 @@ paths:
       description: >
         Створює замовлення та резервує товари на 15 хвилин.
         Вартість визначається сервером на основі актуальних цін.
+        Ключ зберігається 24 години. Повтор повертає початковий результат.
+        Відсутній ключ — 400, змінені дані — 422, оброблення триває — 409.
 
       parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Ключ операції для поточного покупця
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[!-+\x2D-~]+$'
         - $ref: '#/components/parameters/UserId'
         - $ref: '#/components/parameters/Traceparent'
 
@@ -181,6 +192,11 @@ paths:
 
           headers:
 
+            Idempotency-Replayed:
+              required: true
+              description: Відповідь повторно отримано зі сховища
+              schema:
+                type: boolean
             Location:
               description: Адреса створеного замовлення
               required: true

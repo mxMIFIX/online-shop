@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
     api,
     CUSTOMER_ID,
@@ -55,7 +56,7 @@ describe('Order transactions', () => {
         const stockBefore = product.stock;
 
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', CUSTOMER_ID)
             .send({
                 items: [

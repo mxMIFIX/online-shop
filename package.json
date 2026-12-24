@@ -18,6 +18,7 @@
     "check:code": "npm run api:lint && npm run api:lint:dpc && npm run lint:frontend && npm run build:backend && npm run build:frontend",
     "check:tests": "npm run test:unit && npm run test:web && npm run test:dpc",
     "check:experiments": "npm run experiment:load && npm run experiment:lab1",
+    "check:web2": "npm run check:code && npm run test:web && node --env-file=.env scripts/web-lab2.mjs --fault",
     "check:lab1": "npm run check:code && npm run check:tests && npm run check:experiments"
   },
   "repository": {

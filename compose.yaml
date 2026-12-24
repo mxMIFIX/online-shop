@@ -91,6 +91,10 @@ services:
     environment:
       <<: *backend-environment
       INSTANCE_ID: app-a
+      FAULTS: ${FAULTS:-off}
+
+    volumes:
+      - ./faults:/faults
 
   app-b:
     <<: *backend
@@ -101,6 +105,10 @@ services:
     environment:
       <<: *backend-environment
       INSTANCE_ID: app-b
+      FAULTS: ${FAULTS:-off}
+
+    volumes:
+      - ./faults:/faults
 
   api:
     <<: *backend

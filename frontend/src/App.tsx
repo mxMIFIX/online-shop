@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import type {Page} from './components/Header';
 import {getProducts} from './api/products';
-import {createOrder} from './api/orders';
+import {createOrder, clearPendingOrder, UnknownOrderResultError} from './api/orders';
 import {ApiError} from './api/client';
 import Notification from './components/Notification';
 import ProductCard from './components/ProductCard';
@@ -42,6 +42,7 @@ function App() {
     const [order, setOrder] =
         useState<OrderDto | null>(null);
 
+    const [unknownResult, setUnknownResult] = useState(false);
     const [error, setError] = useState('');
 
     const [loading, setLoading] = useState(true);
@@ -135,6 +136,7 @@ function App() {
         }
 
         setUserId(id);
+        setUnknownResult(false);
         setCart([]);
         setOrder(null);
         setError('');
@@ -320,6 +322,7 @@ function App() {
         }
 
         setCheckoutLoading(true);
+        setUnknownResult(false);
         setError('');
         setOrder(null);
 
@@ -376,7 +379,10 @@ function App() {
 
         } catch (error) {
 
-            if (error instanceof ApiError) {
+            if (error instanceof UnknownOrderResultError) {
+                setUnknownResult(true);
+                setError(error.message);
+            } else if (error instanceof ApiError) {
 
                 const problem = error.problem;
 
@@ -469,6 +475,22 @@ function App() {
                                 onClose={() => setError('')}
                             />
 
+                        )}
+
+                        {unknownResult && (
+                            <div className="unknown-order-actions">
+                                <button type="button" onClick={() => setCurrentPage('orders')}>
+                                    Перевірити замовлення
+                                </button>
+                                <button type="button" onClick={() => {
+                                    if (!window.confirm('Історію перевірено? Новий запит може створити ще одне замовлення.')) return;
+                                    clearPendingOrder(userId);
+                                    setUnknownResult(false);
+                                    setError('');
+                                }}>
+                                    Почати нове замовлення
+                                </button>
+                            </div>
                         )}
 
                         <div className="shop-layout">

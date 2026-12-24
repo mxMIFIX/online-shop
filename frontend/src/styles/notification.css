@@ -72,3 +72,28 @@
         transform: translateY(0);
     }
 }
+
+.unknown-order-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.unknown-order-actions button {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--primary);
+    font-weight: 600;
+    padding: 12px 18px;
+}
+
+.unknown-order-actions button:first-child {
+    background: var(--primary);
+    color: white;
+}
+
+.unknown-order-actions button:hover {
+    border-color: var(--primary);
+}

@@ -7,11 +7,14 @@ export class ApiError extends Error {
 
     readonly problem: ProblemDetailsDto;
 
-    constructor(problem: ProblemDetailsDto) {
+    readonly retryAfterMs: number;
+
+    constructor(problem: ProblemDetailsDto, retryAfterMs = 0) {
         super(problem.detail);
 
         this.name = 'ApiError';
         this.problem = problem;
+        this.retryAfterMs = retryAfterMs;
     }
 }
 
@@ -27,6 +30,11 @@ export async function apiRequest<T>(
 
     if (!response.ok) {
 
+        const header = response.headers.get('Retry-After')?.trim() ?? '';
+        const retryAfterMs = /^\d+$/.test(header)
+            ? Number(header) * 1000
+            : Math.max(0, (Date.parse(header) || 0) - Date.now());
+
         const contentType =
             response.headers.get('content-type');
 
@@ -35,10 +43,16 @@ export async function apiRequest<T>(
             const problem: ProblemDetailsDto =
                 await response.json();
 
-            throw new ApiError(problem);
+            throw new ApiError(problem, retryAfterMs);
         }
 
-        throw new Error(`HTTP error: ${response.status}`);
+        throw new ApiError({
+            status: response.status,
+            type: 'about:blank',
+            title: response.statusText || 'HTTP error',
+            detail: 'HTTP ' + response.status,
+            instance: endpoint,
+        }, retryAfterMs);
     }
 
     return response.json();

@@ -1,4 +1,4 @@
-import { apiRequest } from './client';
+import { apiRequest, ApiError } from './client';
 
 import type {
     CreateOrderDto,
@@ -6,22 +6,76 @@ import type {
     OrderListDto,
 } from '../../../shared/dto';
 
+export class UnknownOrderResultError extends Error {
+    constructor() {
+        super('Результат невідомий. Перевірте історію замовлень перед новою покупкою.');
+    }
+}
+
+const storageKey = (userId: string) => 'starstore:pending-order:' + userId;
+
+export function clearPendingOrder(userId: string): void {
+    sessionStorage.removeItem(storageKey(userId));
+}
+
+function canRetry(error: unknown): boolean {
+    if (error instanceof ApiError) {
+        return [408, 429, 500, 502, 503, 504].includes(error.problem.status)
+            || (error.problem.status === 409 &&
+                error.problem.detail === 'Request is already being processed');
+    }
+    return error instanceof TypeError || error instanceof SyntaxError ||
+        (error instanceof DOMException && ['TimeoutError', 'AbortError'].includes(error.name));
+}
+
 export async function createOrder(
     userId: string,
     order: CreateOrderDto,
 ): Promise<OrderDto> {
+    const body = JSON.stringify(order);
+    const stored = sessionStorage.getItem(storageKey(userId));
+    const pending = stored
+        ? JSON.parse(stored)
+        : { key: crypto.randomUUID(), body, time: Date.now() };
 
-    return apiRequest<OrderDto>('/v1/orders', {
+    if (pending.body !== body || Date.now() - pending.time >= 86400000) {
+        throw new UnknownOrderResultError();
+    }
 
-        method: 'POST',
+    sessionStorage.setItem(storageKey(userId), JSON.stringify(pending));
+    const deadline = performance.now() + 15000;
 
-        headers: {
-            'Content-Type': 'application/json',
-            'X-User-Id': userId,
-        },
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const remaining = Math.floor(deadline - performance.now());
+        if (remaining <= 0) break;
 
-        body: JSON.stringify(order),
-    });
+        try {
+            const result = await apiRequest<OrderDto>('/v1/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-User-Id': userId,
+                    'Idempotency-Key': pending.key,
+                },
+                body,
+                signal: AbortSignal.timeout(Math.min(4000, remaining)),
+            });
+            clearPendingOrder(userId);
+            return result;
+        } catch (error) {
+            if (!canRetry(error)) {
+                if (error instanceof ApiError) clearPendingOrder(userId);
+                throw error;
+            }
+            if (attempt === 3) break;
+            const minimum = error instanceof ApiError ? error.retryAfterMs : 0;
+            const delay = Math.ceil(Math.max(minimum, 300 * 2 ** attempt * (1 + Math.random())));
+            if (performance.now() + delay >= deadline) break;
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+
+    throw new UnknownOrderResultError();
 }
 
 export async function getOrders(

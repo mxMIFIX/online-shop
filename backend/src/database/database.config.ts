@@ -10,6 +10,8 @@ import { ShopOrder } from './entities/order.entity';
 import { OrderLine } from './entities/order-line.entity';
 import { OrderRequest } from './entities/order-request.entity';
 
+import { IdempotencyKey } from './entities/idempotency-key.entity';
+
 export const databaseConfig: DataSourceOptions = {
 
     type: 'postgres',
@@ -27,6 +29,7 @@ export const databaseConfig: DataSourceOptions = {
         ShopOrder,
         OrderLine,
         OrderRequest,
+        IdempotencyKey,
     ],
 
     migrations: [

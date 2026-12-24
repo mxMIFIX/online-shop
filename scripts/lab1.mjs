@@ -62,7 +62,7 @@ async function http(
 ) {
 
     const headers = site
-        ? { 'X-User-Id': customer }
+        ? { 'X-User-Id': customer, ...(body ? { 'Idempotency-Key': randomUUID() } : {}) }
         : { Authorization: 'Bearer ' + env.API_TOKEN };
 
     const response = await fetch(
@@ -660,6 +660,7 @@ async function webRace() {
             headers: {
                 'Content-Type': 'application/json',
                 'X-User-Id': customer,
+                'Idempotency-Key': randomUUID(),
             },
 
             body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { IdempotencyService } from '../idempotency/idempotency.service';
 import {
     Injectable,
     NotFoundException,
@@ -40,6 +41,7 @@ export class OrdersService {
 
     constructor(
         private readonly dataSource: DataSource,
+        private readonly idempotency: IdempotencyService,
     ) {
     }
 
@@ -76,66 +78,66 @@ export class OrdersService {
     async createOrder(
         userId: unknown,
         body: unknown,
-    ): Promise<OrderDto> {
+        keyValue: unknown,
+    ) {
+        const key = this.idempotency.validateKey(keyValue);
 
         const dto = validateOrder(body);
 
-        dto.items.sort((a, b) =>
-            a.product_id.localeCompare(b.product_id),
-        );
+        return this.dataSource.transaction('READ COMMITTED', async manager => {
+            const customer = await this.getCustomer(manager, userId);
 
-        return this.dataSource.transaction(async manager => {
-
-            const customer = await this.getCustomer(
-                manager,
-                userId,
-            );
-
-            const lines: OrderLine[] = [];
-
-            let total = 0;
-
-            for (const item of dto.items) {
-
-                const product = await reserveStock(
-                    manager,
-                    item.product_id,
-                    item.qty,
+            return this.idempotency.createOrder(manager, customer.id, key, dto, async () => {
+                const items = [...dto.items].sort((a, b) =>
+                    a.product_id.localeCompare(b.product_id),
                 );
 
-                const line = manager.create(OrderLine, {
-                    product_id: product.id,
-                    product,
-                    qty: item.qty,
-                    unit_price_minor: product.price_minor,
+                const lines: OrderLine[] = [];
+
+                let total = 0;
+
+                for (const item of items) {
+
+                    const product = await reserveStock(
+                        manager,
+                        item.product_id,
+                        item.qty,
+                    );
+
+                    const line = manager.create(OrderLine, {
+                        product_id: product.id,
+                        product,
+                        qty: item.qty,
+                        unit_price_minor: product.price_minor,
+                    });
+
+                    total += product.price_minor * item.qty;
+
+                    lines.push(line);
+                }
+
+                const createdAt = new Date();
+                const expiresAt = calculateExpiration(createdAt);
+
+                const order = manager.create(ShopOrder, {
+                    user_id: customer.id,
+                    total_minor: String(total),
+                    currency: 'UAH',
+                    status: OrderStatus.HELD,
+                    created_at: createdAt,
+                    expires_at: expiresAt,
                 });
 
-                total += product.price_minor * item.qty;
+                const savedOrder = await manager.save(order);
 
-                lines.push(line);
-            }
+                for (const line of lines) {
+                    line.order_id = savedOrder.id;
+                }
 
-            const createdAt = new Date();
-            const expiresAt = calculateExpiration(createdAt);
+                await manager.insert(OrderLine, lines);
 
-            const order = manager.create(ShopOrder, {
-                user_id: customer.id,
-                total_minor: String(total),
-                currency: 'UAH',
-                status: OrderStatus.HELD,
-                created_at: createdAt,
-                expires_at: expiresAt,
+                return this.toOrderDto(savedOrder, lines);
             });
-
-            const savedOrder = await manager.save(order);
-
-            for (const line of lines) {
-                line.order_id = savedOrder.id;
-            }
-
-            await manager.insert(OrderLine, lines);
-
-            return this.toOrderDto(savedOrder, lines);
         });
     }
 

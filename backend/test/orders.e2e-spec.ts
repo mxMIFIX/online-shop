@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
     api,
     CUSTOMER_ID,
@@ -50,7 +51,7 @@ describe('Orders API', () => {
 
     it('rejects order creation by a manager', async () => {
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', MANAGER_ID)
             .send({
                 items: [
@@ -66,7 +67,7 @@ describe('Orders API', () => {
 
     it('rejects an empty order', async () => {
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', CUSTOMER_ID)
             .send({ items: [] });
 
@@ -77,7 +78,7 @@ describe('Orders API', () => {
         'rejects invalid quantity %s',
         async qty => {
             const response = await api
-                .post('/v1/orders')
+                .post('/v1/orders').set('Idempotency-Key', randomUUID())
                 .set('X-User-Id', CUSTOMER_ID)
                 .send({
                     items: [
@@ -94,7 +95,7 @@ describe('Orders API', () => {
 
     it('rejects duplicate products', async () => {
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', CUSTOMER_ID)
             .send({
                 items: [
@@ -114,7 +115,7 @@ describe('Orders API', () => {
 
     it('rejects a price supplied by the customer', async () => {
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', CUSTOMER_ID)
             .send({
                 items: [
@@ -131,7 +132,7 @@ describe('Orders API', () => {
 
     it('returns 404 for a missing product', async () => {
         const response = await api
-            .post('/v1/orders')
+            .post('/v1/orders').set('Idempotency-Key', randomUUID())
             .set('X-User-Id', CUSTOMER_ID)
             .send({
                 items: [
