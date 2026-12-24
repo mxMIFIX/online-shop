@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from './client';
+import { apiRequest, ApiError } from './client.ts';
 
 import type {
     CreateOrderDto,
@@ -115,4 +115,34 @@ export async function getOrderById(
             },
         },
     );
+}
+
+export async function getEditableOrder(userId: string, id: string) {
+    let tag = '';
+    const order = await apiRequest<OrderDto>(
+        '/v1/orders/' + id,
+        { headers: { 'X-User-Id': userId }, cache: 'no-store' },
+        headers => { tag = headers.get('ETag') ?? ''; },
+    );
+    if (!tag) throw new Error('Missing order ETag');
+    return { order, tag };
+}
+
+export function updateAddress(userId: string, id: string, address: string, tag: string) {
+    return apiRequest<OrderDto>('/v1/orders/' + id, {
+        method: 'PATCH',
+        headers: {
+            'X-User-Id': userId,
+            'Content-Type': 'application/json',
+            'If-Match': tag,
+        },
+        body: JSON.stringify({ delivery_address: address }),
+    });
+}
+
+export function cancelOrder(userId: string, id: string) {
+    return apiRequest<OrderDto>('/v1/orders/' + id + '/cancel', {
+        method: 'POST',
+        headers: { 'X-User-Id': userId },
+    });
 }

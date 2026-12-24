@@ -272,6 +272,13 @@ export default function OrdersPage({
                     <OrderCard
                         key={order.id}
                         order={order}
+                        userId={userId}
+                        onUpdate={updated => setOrders(previous =>
+                            previous.map(item =>
+                                item.id === updated.id && updated.version >= item.version
+                                    ? updated : item,
+                            ),
+                        )}
                     />
 
                 ))}

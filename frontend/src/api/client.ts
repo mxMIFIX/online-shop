@@ -21,6 +21,7 @@ export class ApiError extends Error {
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {},
+    onHeaders?: (headers: Headers) => void,
 ): Promise<T> {
 
     const response = await fetch(
@@ -55,5 +56,6 @@ export async function apiRequest<T>(
         }, retryAfterMs);
     }
 
+    onHeaders?.(response.headers);
     return response.json();
 }

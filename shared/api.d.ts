@@ -76,6 +76,27 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Змінити адресу доставки активного замовлення */
+        patch: operations["updateOrderAddress"];
+        trace?: never;
+    };
+    "/v1/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Скасувати замовлення з одноразовим поверненням залишку
+         * @description Повтор повертає зафіксований стан cancelled без зміни версії.
+         */
+        post: operations["cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -135,6 +156,10 @@ export interface components {
             /** @description Ціна одиниці товару на момент замовлення */
             unit_price_minor: number;
         };
+        AddressUpdate: {
+            /** @description Непорожня адреса без керівних символів */
+            delivery_address: string;
+        };
         Order: {
             /**
              * Format: uuid
@@ -153,6 +178,8 @@ export interface components {
              * @constant
              */
             currency: "UAH";
+            /** @description Адреса доставки або null до внесення адреси */
+            delivery_address: string | null;
             /** @description Версія замовлення */
             version: number;
             /**
@@ -335,6 +362,8 @@ export interface components {
     };
     requestBodies: never;
     headers: {
+        /** @description Поточна версія замовлення у подвійних лапках */
+        OrderTag: string;
         /**
          * @description Унікальний ідентифікатор HTTP-запиту
          * @example 4a6fb931cb91476c8328cde84c75ad83
@@ -495,6 +524,7 @@ export interface operations {
                      *           "total_minor": 45000,
                      *           "currency": "UAH",
                      *           "version": 1,
+                     *           "delivery_address": null,
                      *           "created_at": "2026-12-18T12:00:00Z",
                      *           "expires_at": "2026-12-18T12:15:00Z",
                      *           "items": [
@@ -549,6 +579,7 @@ export interface operations {
             /** @description Замовлення успішно створено */
             201: {
                 headers: {
+                    ETag: components["headers"]["OrderTag"];
                     /** @description Відповідь повторно отримано зі сховища */
                     "Idempotency-Replayed": boolean;
                     /**
@@ -568,6 +599,7 @@ export interface operations {
                      *       "total_minor": 45000,
                      *       "currency": "UAH",
                      *       "version": 1,
+                     *       "delivery_address": null,
                      *       "created_at": "2026-12-18T12:00:00Z",
                      *       "expires_at": "2026-12-18T12:15:00Z",
                      *       "items": [
@@ -620,6 +652,7 @@ export interface operations {
             /** @description Інформація про замовлення */
             200: {
                 headers: {
+                    ETag: components["headers"]["OrderTag"];
                     "X-Request-ID": components["headers"]["RequestId"];
                     "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;
@@ -632,6 +665,7 @@ export interface operations {
                      *       "total_minor": 45000,
                      *       "currency": "UAH",
                      *       "version": 1,
+                     *       "delivery_address": null,
                      *       "created_at": "2026-12-18T12:00:00Z",
                      *       "expires_at": "2026-12-18T12:15:00Z",
                      *       "items": [
@@ -649,6 +683,135 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    updateOrderAddress: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Ідентифікатор користувача до впровадження автентифікації
+                 * @example 00000000-0000-4000-8000-000000000001
+                 */
+                "X-User-Id": components["parameters"]["UserId"];
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /**
+                 * @description Один точний ETag із відповіді GET
+                 * @example "11111111-1111-4111-8111-111111111111:1"
+                 */
+                "If-Match": string;
+            };
+            path: {
+                /** @description Ідентифікатор замовлення */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressUpdate"];
+            };
+        };
+        responses: {
+            /** @description Поточний стан замовлення */
+            200: {
+                headers: {
+                    ETag: components["headers"]["OrderTag"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description Резерв неактивний */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Версія застаріла або мітка не збігається */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            /** @description Не вказано If-Match */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+        };
+    };
+    cancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Ідентифікатор користувача до впровадження автентифікації
+                 * @example 00000000-0000-4000-8000-000000000001
+                 */
+                "X-User-Id": components["parameters"]["UserId"];
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+            };
+            path: {
+                /** @description Ідентифікатор замовлення */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Поточний стан замовлення */
+            200: {
+                headers: {
+                    ETag: components["headers"]["OrderTag"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description Резерв неактивний */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };

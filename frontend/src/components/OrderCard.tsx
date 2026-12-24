@@ -1,4 +1,9 @@
+import { useState } from 'react';
+import { ApiError } from '../api/client';
+import { getEditableOrder, updateAddress, cancelOrder } from '../api/orders';
+import '../styles/delivery.css';
 import {
+    MapPin,
     ChevronDown,
     Clock3,
     CircleCheck,
@@ -20,6 +25,8 @@ import ReservationTimer from './ReservationTimer';
 
 interface OrderCardProps {
     order: OrderDto;
+    userId: string;
+    onUpdate: (updated: OrderDto) => void;
 }
 
 const statuses = {
@@ -45,9 +52,71 @@ const statuses = {
     },
 };
 
-export default function OrderCard({
-                                      order,
-                                  }: OrderCardProps) {
+export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
+    const [panel, setPanel] = useState<'view' | 'edit' | 'confirm'>('view');
+    const [draft, setDraft] = useState('');
+    const [tag, setTag] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
+
+    async function run(action: 'edit' | 'save' | 'cancel' | 'reload') {
+        if (busy) return;
+        setBusy(true);
+        setNotice('');
+        setError('');
+        try {
+            if (action === 'edit' || action === 'reload') {
+                const current = await getEditableOrder(userId, order.id);
+                onUpdate(current.order);
+                setTag(current.tag);
+                if (action === 'edit' && current.order.status === 'held') {
+                    setDraft(current.order.delivery_address ?? '');
+                    setPanel('edit');
+                } else {
+                    setPanel('view');
+                    setNotice('Дані замовлення оновлено.');
+                }
+            } else if (action === 'save') {
+                onUpdate(await updateAddress(userId, order.id, draft.trim(), tag));
+                setPanel('view');
+                setNotice('Адресу доставки збережено.');
+            } else {
+                onUpdate(await cancelOrder(userId, order.id));
+                setPanel('view');
+                setNotice('Замовлення скасовано. Резерв знято.');
+            }
+        } catch (e) {
+            if (e instanceof ApiError && [409, 412].includes(e.problem.status)) {
+                try {
+                    const current = await getEditableOrder(userId, order.id);
+                    onUpdate(current.order);
+                    setTag(current.tag);
+                    if (e.problem.status === 412 && current.order.status === 'held') {
+                        setError('Адресу змінили в іншій вкладці. Порівняйте її з чернеткою і підтвердьте зміни ще раз.');
+                    } else {
+                        setPanel('view');
+                        setError('Резерв уже неактивний. Оновіть дані замовлення.');
+                    }
+                } catch {
+                    setTag('');
+                    setError('Не вдалося отримати актуальну версію. Оновіть дані.');
+                }
+            } else if (e instanceof ApiError && e.problem.status === 422) {
+                setError('Перевірте адресу доставки. Максимальна довжина становить 250 символів.');
+            } else {
+                setError('Не вдалося підтвердити дію. Оновіть дані замовлення.');
+            }
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function closePanel() {
+        setPanel('view');
+        setError('');
+        setNotice('');
+    }
 
     const status = statuses[order.status];
 
@@ -181,6 +250,72 @@ export default function OrderCard({
                     ))}
 
                 </div>
+
+                <section className="delivery" aria-label="Доставка" aria-busy={busy}>
+                    <div className="delivery-heading">
+                        <MapPin size={18} aria-hidden="true"/>
+                        Адреса доставки
+                    </div>
+                    <p className="delivery-value">
+                        {order.delivery_address || 'Адресу ще не вказано'}
+                    </p>
+                    {order.status === 'held' && (
+                        <fieldset disabled={busy} className="delivery-controls">
+                            {panel === 'view' && (
+                                <div className="delivery-buttons">
+                                    <button type="button" onClick={() => void run('edit')}>
+                                        {order.delivery_address ? 'Змінити адресу' : 'Додати адресу'}
+                                    </button>
+                                    <button type="button" className="delivery-danger"
+                                        onClick={() => { setPanel('confirm'); setNotice(''); setError(''); }}>
+                                        Скасувати замовлення
+                                    </button>
+                                </div>
+                            )}
+                            {panel === 'edit' && (
+                                <form onSubmit={event => {
+                                    event.preventDefault();
+                                    if (draft.trim() && tag) void run('save');
+                                }}>
+                                    <label>
+                                        <span>Нова адреса</span>
+                                        <input value={draft} maxLength={250} required
+                                            autoComplete="street-address"
+                                            placeholder="Місто, вулиця, будинок, квартира"
+                                            onChange={event => setDraft(event.target.value)}/>
+                                    </label>
+                                    <div className="delivery-buttons">
+                                        <button type="submit" className="delivery-primary"
+                                            disabled={!tag || !draft.trim() || draft.trim() === order.delivery_address}>
+                                            Зберегти адресу
+                                        </button>
+                                        <button type="button" onClick={closePanel}>Назад</button>
+                                    </div>
+                                </form>
+                            )}
+                            {panel === 'confirm' && (
+                                <>
+                                    <p>Скасувати замовлення №{shortId}? Усі товари повернуться на склад.</p>
+                                    <div className="delivery-buttons">
+                                        <button type="button" onClick={closePanel}>Залишити замовлення</button>
+                                        <button type="button" className="delivery-danger"
+                                            onClick={() => void run('cancel')}>Так, скасувати</button>
+                                    </div>
+                                </>
+                            )}
+                        </fieldset>
+                    )}
+                    {busy && <p role="status">Оновлюємо замовлення…</p>}
+                    {notice && <p role="status">{notice}</p>}
+                    {error && (
+                        <div role="alert">
+                            {error}
+                            <button type="button" disabled={busy} onClick={() => void run('reload')}>
+                                Оновити дані
+                            </button>
+                        </div>
+                    )}
+                </section>
 
                 <div className="order-details-footer">
 

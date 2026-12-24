@@ -22,6 +22,7 @@ export enum OrderStatus {
 }
 
 @Entity('shop_orders')
+@Check('chk_delivery_address', 'delivery_address IS NULL OR length(btrim(delivery_address)) > 0')
 @Check('"total_minor" >= 0')
 @Check('"expires_at" > "created_at"')
 export class ShopOrder {
@@ -55,6 +56,9 @@ export class ShopOrder {
         default: OrderStatus.HELD,
     })
     status!: OrderStatus;
+
+    @Column({ type: 'varchar', length: 250, nullable: true })
+    delivery_address!: string | null;
 
     @VersionColumn()
     version!: number;

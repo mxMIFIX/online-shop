@@ -1,6 +1,8 @@
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import {
     Injectable,
+    HttpException,
+    ConflictException,
     NotFoundException,
     ForbiddenException,
     UnprocessableEntityException,
@@ -23,6 +25,7 @@ import {
     OrderLine,
 } from '../database/entities/order-line.entity';
 
+import { Stock } from '../database/entities/stock.entity';
 import {reserveStock} from '../stock/reserve-stock';
 
 import {
@@ -68,7 +71,7 @@ export class OrdersService {
 
         if (user.role !== UserRole.CUSTOMER) {
             throw new ForbiddenException(
-                'Only customers can create orders',
+                'Only customers can manage orders',
             );
         }
 
@@ -239,44 +242,95 @@ export class OrdersService {
             next_cursor: nextCursor,
         };
     }
-    async getOrderById(
-        userId: unknown,
+
+    private async readOrder(
+        manager: EntityManager,
+        userId: string,
         orderId: string,
     ): Promise<OrderDto> {
-
-        const customer = await this.getCustomer(
-            this.dataSource.manager,
-            userId,
-        );
-
-        if (!isUuid(orderId)) {
-            throw new UnprocessableEntityException(
-                'Invalid order ID',
-            );
-        }
-
-        const order = await this.dataSource.manager.findOne(
-            ShopOrder,
-            {
-                where: {
-                    id: orderId,
-                    user_id: customer.id,
-                },
-                relations: {
-                    lines: {
-                        product: true,
-                    },
-                },
-            },
-        );
-
-        if (!order) {
-            throw new NotFoundException(
-                'Order not found',
-            );
-        }
-
+        const order = await manager.findOne(ShopOrder, {
+            where: { id: orderId, user_id: userId },
+            relations: { lines: { product: true } },
+        });
+        if (!order) throw new NotFoundException('Order not found');
+        order.lines.sort((a, b) => a.product_id.localeCompare(b.product_id));
         return this.toOrderDto(order, order.lines);
+    }
+
+    async getOrderById(userId: unknown, orderId: string): Promise<OrderDto> {
+        const manager = this.dataSource.manager;
+        const user = await this.getCustomer(manager, userId);
+        if (!isUuid(orderId)) throw new UnprocessableEntityException('Invalid order ID');
+        return this.readOrder(manager, user.id, orderId);
+    }
+
+    async updateAddress(
+        userId: unknown,
+        orderId: string,
+        ifMatch: string | undefined,
+        body: unknown,
+    ): Promise<OrderDto> {
+        if (!isUuid(orderId)) throw new UnprocessableEntityException('Invalid order ID');
+        if (!ifMatch) throw new HttpException('If-Match is required', 428);
+        if (!body || typeof body !== 'object' || Array.isArray(body) ||
+            Object.keys(body).length !== 1 || !('delivery_address' in body) ||
+            typeof body.delivery_address !== 'string') {
+            throw new UnprocessableEntityException('Expected delivery_address');
+        }
+        const address = body.delivery_address.trim();
+        if (!address || Array.from(body.delivery_address).length > 250 ||
+            /[\p{Cc}]/u.test(body.delivery_address)) {
+            throw new UnprocessableEntityException('Invalid delivery address');
+        }
+        return this.dataSource.transaction(async manager => {
+            const user = await this.getCustomer(manager, userId);
+            const result = await manager.createQueryBuilder()
+                .update(ShopOrder)
+                .set({ delivery_address: address, version: () => '"version" + 1' })
+                .where('id = :orderId AND user_id = :owner', { orderId, owner: user.id })
+                .andWhere("status = 'held' AND expires_at > clock_timestamp()")
+                .andWhere(`('"' || id::text || ':' || version::text || '"') = :tag`, { tag: ifMatch })
+                .execute();
+
+            const order = await this.readOrder(manager, user.id, orderId);
+            if (result.affected !== 1) {
+                if (this.etag(order) !== ifMatch) {
+                    throw new HttpException('Order version has changed', 412);
+                }
+                throw new ConflictException('Order is no longer editable');
+            }
+            return order;
+        });
+    }
+
+    etag(order: OrderDto): string {
+        return '"' + order.id + ':' + order.version + '"';
+    }
+
+    async cancel(userId: unknown, orderId: string): Promise<OrderDto> {
+        if (!isUuid(orderId)) throw new UnprocessableEntityException('Invalid order ID');
+        return this.dataSource.transaction(async manager => {
+            const user = await this.getCustomer(manager, userId);
+            const result = await manager.createQueryBuilder()
+                .update(ShopOrder)
+                .set({ status: OrderStatus.CANCELLED, version: () => '"version" + 1' })
+                .where('id = :orderId AND user_id = :owner', { orderId, owner: user.id })
+                .andWhere("status = 'held' AND expires_at > clock_timestamp()")
+                .execute();
+
+            const order = await this.readOrder(manager, user.id, orderId);
+            if (result.affected !== 1) {
+                if (order.status === OrderStatus.CANCELLED) return order;
+                throw new ConflictException('Only active reservations can be cancelled');
+            }
+            for (const item of order.items) {
+                const restored = await manager.increment(
+                    Stock, { product_id: item.product_id }, 'qty', item.qty,
+                );
+                if (restored.affected !== 1) throw new Error('Stock record not found');
+            }
+            return order;
+        });
     }
 
     private toOrderDto(
@@ -290,6 +344,7 @@ export class OrdersService {
             total_minor: Number(order.total_minor),
             currency: 'UAH',
             version: order.version,
+            delivery_address: order.delivery_address ?? null,
             created_at: order.created_at.toISOString(),
             expires_at: order.expires_at.toISOString(),
 

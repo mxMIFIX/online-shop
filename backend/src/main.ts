@@ -24,6 +24,7 @@ async function bootstrap() {
 
     exposedHeaders: [
       'Location',
+      'ETag',
       'X-Request-ID',
       'X-Instance-ID',
       'Idempotency-Replayed',

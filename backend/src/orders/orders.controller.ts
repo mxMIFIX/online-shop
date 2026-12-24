@@ -1,6 +1,7 @@
 import {
     Controller,
     Post,
+    Patch,
     Get,
     Body,
     Headers,
@@ -50,7 +51,7 @@ export class OrdersController {
 
         response.location(`/v1/orders/${order.id}`);
 
-        return order;
+        return this.sendOrder(order, response);
     }
 
     @Get()
@@ -67,15 +68,42 @@ export class OrdersController {
         );
     }
 
+    private sendOrder(order: OrderDto, response: Response): OrderDto {
+        response.setHeader('ETag', this.ordersService.etag(order));
+        response.setHeader('Cache-Control', 'private, no-store');
+        return order;
+    }
+
     @Get(':id')
     async getOrderById(
         @Headers('x-user-id') userId: string,
         @Param('id') id: string,
+        @Res({ passthrough: true }) response: Response,
     ): Promise<OrderDto> {
+        const order = await this.ordersService.getOrderById(userId, id);
+        return this.sendOrder(order, response);
+    }
 
-        return this.ordersService.getOrderById(
-            userId,
-            id,
-        );
+    @Patch(':id')
+    async updateAddress(
+        @Headers('x-user-id') userId: string,
+        @Param('id') id: string,
+        @Headers('if-match') tag: string | undefined,
+        @Body() body: unknown,
+        @Res({ passthrough: true }) response: Response,
+    ): Promise<OrderDto> {
+        const order = await this.ordersService.updateAddress(userId, id, tag, body);
+        return this.sendOrder(order, response);
+    }
+
+    @Post(':id/cancel')
+    @HttpCode(HttpStatus.OK)
+    async cancel(
+        @Headers('x-user-id') userId: string,
+        @Param('id') id: string,
+        @Res({ passthrough: true }) response: Response,
+    ): Promise<OrderDto> {
+        const order = await this.ordersService.cancel(userId, id);
+        return this.sendOrder(order, response);
     }
 }

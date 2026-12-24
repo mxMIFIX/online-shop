@@ -1,0 +1,71 @@
+.delivery {
+    margin: 24px 0 0;
+    padding: 18px 20px;
+    background: #f7f7ff;
+    border: 1px solid #e7e5fa;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.delivery-heading, .delivery-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.delivery-heading {
+    color: #363156;
+    font-weight: 650;
+}
+.delivery-heading svg { color: var(--primary); }
+.delivery-value {
+    overflow-wrap: anywhere;
+    color: var(--text-secondary);
+    margin: 5px 0 0 28px;
+}
+.delivery-controls {
+    min-width: 0;
+    padding: 0;
+    margin: 14px 0 0;
+    border: 0;
+}
+.delivery input {
+    display: block;
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 11px 14px;
+    font: inherit;
+    color: inherit;
+    background: white;
+    border: 1px solid #cecaed;
+    border-radius: 10px;
+}
+.delivery :is(input, button):focus-visible {
+    outline: 3px solid #ad9ffc;
+    outline-offset: 2px;
+}
+.delivery button {
+    padding: 9px 14px;
+    font-weight: 600;
+    color: var(--primary);
+    background: white;
+    border: 1px solid #dcd7fc;
+    border-radius: 10px;
+    min-height: 42px;
+}
+.delivery .delivery-primary { background: var(--primary); color: white; }
+.delivery .delivery-danger { color: #ad304d; border-color: #f4cddd; margin-left: auto; }
+.delivery button:hover:enabled { border-color: currentColor; }
+.delivery .delivery-primary:hover:enabled { background: var(--primary-hover); }
+.delivery .delivery-danger:hover:enabled { background: #ffeff4; }
+.delivery button:disabled { opacity: .55; cursor: not-allowed; }
+.delivery [role="alert"], .delivery [role="status"], .delivery-controls p { margin: 12px 0; }
+.delivery [role="alert"] { color: #9d2f48; }
+.delivery [role="alert"] button { display: block; margin-top: 8px; }
+.delivery [role="status"] { color: #186447; }
+@media (max-width: 600px) {
+    .delivery { padding: 14px; }
+    .delivery-value { margin-left: 0; }
+    .delivery button { width: 100%; }
+    .delivery input { font-size: 16px; }
+}
