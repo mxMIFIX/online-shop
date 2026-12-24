@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import { ComputeService } from './compute.service';
 
 import {
     Body,
+    Query,
     Controller,
     Get,
     Header,
@@ -74,7 +76,19 @@ class OrdersApi {
 
     constructor(
         private readonly service: DpcService,
+        private readonly compute: ComputeService,
     ) {}
+
+    @Post('compute')
+    @HttpCode(200)
+    calculate(@Body() input: Record<string, unknown>) {
+        return this.compute.calculate(input);
+    }
+
+    @Get('histogram')
+    histogram(@Query('workers') workers?: string) {
+        return this.compute.histogram(workers);
+    }
 
     @Post('order-requests')
     @HttpCode(202)
@@ -167,6 +181,7 @@ class MetricsApi {
     ],
 
     providers: [
+        ComputeService,
         DpcService,
         OrderProcessor,
     ],
