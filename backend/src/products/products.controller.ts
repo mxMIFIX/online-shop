@@ -3,6 +3,7 @@ import {
     SetMetadata,
     Get,
     Query,
+    Header,
 } from '@nestjs/common';
 
 import { ProductsService } from './products.service';
@@ -17,6 +18,7 @@ export class ProductsController {
     ) {}
 
     @Get()
+    @Header('X-Catalog-Version', '2')
     @SetMetadata('publicWeb', true)
     async getProducts(
         @Query('limit') limit?: string,

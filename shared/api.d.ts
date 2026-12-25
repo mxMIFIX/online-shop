@@ -371,7 +371,23 @@ export interface components {
             title: string;
             on_sale: boolean;
         };
+        ProductVariant: {
+            /**
+             * Format: uuid
+             * @description Значення product_id для замовлення варіанта
+             */
+            id: string;
+            title: string;
+            size: string;
+            color: string;
+            price_minor: number;
+            /** @enum {string} */
+            currency: "UAH";
+            stock: number;
+        };
         Product: {
+            /** @description Додаткові варіанти. Ідентифікатор основного товару завжди означає типовий варіант. */
+            variants?: components["schemas"]["ProductVariant"][];
             /**
              * Format: uuid
              * @description Ідентифікатор товару
@@ -1131,6 +1147,8 @@ export interface operations {
             /** @description Список товарів */
             200: {
                 headers: {
+                    /** @description Версія обробника каталогу */
+                    "X-Catalog-Version"?: string;
                     "X-Request-ID": components["headers"]["RequestId"];
                     "X-Instance-ID": components["headers"]["InstanceId"];
                     [name: string]: unknown;

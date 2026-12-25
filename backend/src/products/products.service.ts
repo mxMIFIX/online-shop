@@ -49,6 +49,15 @@ export class ProductsService {
             .addSelect('product.price_minor', 'price_minor')
             .addSelect('product.currency', 'currency')
             .addSelect('stock.qty', 'stock')
+            .addSelect(`CASE WHEN product.variants_enabled THEN (
+                SELECT jsonb_agg(jsonb_build_object(
+                    'id', v.id, 'title', v.title, 'size', v.variant_size,
+                    'color', v.variant_color, 'stock', vs.qty,
+                    'price_minor', v.price_minor, 'currency', v.currency
+                ) ORDER BY v.variant_size, v.variant_color, v.id)
+                FROM products v JOIN stock vs ON vs.product_id = v.id
+                WHERE v.parent_id = product.id
+            ) END`, 'variants')
 
             .addSelect(
                 `to_char(
@@ -58,7 +67,7 @@ export class ProductsService {
                 'created_at',
             )
 
-            .where('product.on_sale = true')
+            .where('product.on_sale = true AND product.parent_id IS NULL')
 
             .orderBy('product.created_at', 'DESC')
             .addOrderBy('product.id', 'DESC')
@@ -100,6 +109,7 @@ export class ProductsService {
             price_minor: product.price_minor,
             currency: product.currency,
             stock: product.stock,
+            ...(product.variants?.length ? { variants: product.variants } : {}),
         }));
 
         return {

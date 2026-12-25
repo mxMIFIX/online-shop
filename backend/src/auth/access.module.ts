@@ -104,7 +104,7 @@ class StaffController {
     @Get('staff/products')
     @Header('Cache-Control', 'private, no-store')
     products(): Promise<StaffProductDto[]> {
-        return this.db.query('SELECT id, title, on_sale FROM products ORDER BY title, id');
+        return this.db.query('SELECT id, title, on_sale FROM products WHERE parent_id IS NULL ORDER BY title, id');
     }
 
     @Post('products/:id/close')
@@ -124,7 +124,7 @@ class StaffController {
             throw new UnprocessableEntityException('This operation accepts no fields');
         }
         const rows = await this.db.query(
-            'WITH updated AS (UPDATE products SET on_sale = $1 WHERE id = $2 RETURNING id, title, on_sale) SELECT * FROM updated',
+            'WITH updated AS (UPDATE products SET on_sale = $1 WHERE id = $2 AND parent_id IS NULL RETURNING id, title, on_sale) SELECT * FROM updated',
             [active, id],
         );
         if (!rows.length) throw new NotFoundException('Product not found');

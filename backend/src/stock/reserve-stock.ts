@@ -36,7 +36,15 @@ export async function reserveStock(
         );
     }
 
-    if (!product.on_sale) {
+    let available = product.on_sale;
+    if (product.parent_id) {
+        const base = await manager.findOne(Product, {
+            where: { id: product.parent_id },
+            lock: { mode: 'pessimistic_read' },
+        });
+        available = Boolean(base?.on_sale && base.variants_enabled);
+    }
+    if (!available) {
         throw new ConflictException(
             'Product is not available for sale',
         );

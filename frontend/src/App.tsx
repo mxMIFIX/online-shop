@@ -254,14 +254,11 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
                 setCart(previous =>
                     previous.flatMap(item => {
 
-                        const product = updatedProducts.find(
-                            product =>
-                                product.id === item.product.id,
-                        );
+                        const product = updatedProducts
+                            .flatMap(p => [p, ...(p.variants ?? [])])
+                            .find(p => p.id === item.product.id);
 
-                        if (!product) {
-                            return [item];
-                        }
+                        if (!product) return [item];
 
                         if (product.stock <= 0) {
                             return [];
@@ -341,27 +338,17 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
 
             if (!refreshed) {
 
-                setProducts(previous =>
-                    previous.map(product => {
-
-                        const purchased = result.items.find(
-                            item =>
-                                item.product_id === product.id,
-                        );
-
-                        if (!purchased) {
-                            return product;
-                        }
-
-                        return {
-                            ...product,
-                            stock: Math.max(
-                                0,
-                                product.stock - purchased.qty,
-                            ),
-                        };
-                    }),
-                );
+                const remaining = (product: ProductDto) => {
+                    const purchased = result.items.find(item => item.product_id === product.id);
+                    return Math.max(0, product.stock - (purchased?.qty ?? 0));
+                };
+                setProducts(previous => previous.map(product => ({
+                    ...product,
+                    stock: remaining(product),
+                    variants: product.variants?.map(variant => ({
+                        ...variant, stock: remaining(variant),
+                    })),
+                })));
 
                 setError(
                     'Замовлення створено, але не вдалося ' +
