@@ -17,6 +17,9 @@ export class User {
     @PrimaryGeneratedColumn('uuid')
     id!: string;
 
+    @Column('bigint', { default: 0, select: false })
+    notification_position!: string;
+
     @Column({ length: 120, unique: true })
     email!: string;
 

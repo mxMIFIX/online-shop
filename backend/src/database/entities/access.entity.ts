@@ -13,6 +13,9 @@ export class WebSession {
     @JoinColumn({ name: 'user_id' })
     user!: User;
 
+    @Column('text', { nullable: true, unique: true, select: false })
+    refresh_hash!: string | null;
+
     @Index('web_session_expiry')
     @Column('timestamptz')
     expires_at!: Date;
@@ -29,4 +32,22 @@ export class LoginLimit {
     @Index('login_limit_expiry')
     @Column('timestamptz')
     reset_at!: Date;
+}
+
+
+@Entity('ws_tickets')
+export class WebTicket {
+    @PrimaryColumn('text')
+    ticket_hash!: string;
+
+    @Column('uuid')
+    session_id!: string;
+
+    @ManyToOne(() => WebSession, { nullable: false, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'session_id' })
+    session!: WebSession;
+
+    @Index('ws_ticket_expiry')
+    @Column('timestamptz')
+    expires_at!: Date;
 }

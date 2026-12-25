@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord } from './entities/payment.entity';
 import { OrderEffect } from './entities/order-effect.entity';
-import { WebSession, LoginLimit } from './entities/access.entity';
+import { WebSession, WebTicket, LoginLimit } from './entities/access.entity';
 
 import { DataSourceOptions } from 'typeorm';
 import { join } from 'node:path';
@@ -29,6 +29,7 @@ export const databaseConfig: DataSourceOptions = {
         PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord,
         User,
         WebSession,
+        WebTicket,
         LoginLimit,
         Product,
         Stock,

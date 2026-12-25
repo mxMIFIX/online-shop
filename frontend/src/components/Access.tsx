@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { ArrowRight, Eye, EyeOff, LogOut, Star } from 'lucide-react';
-import { ApiError, apiRequest, forgetSession, setSessionToken } from '../api/client';
+import { ApiError, apiRequest, forgetSession, acceptSession, restoreSession } from '../api/client';
 import type { AccountDto, AuthResultDto, StaffProductDto } from '../../../shared/dto';
 import ProductImage from './ProductImage';
 import '../styles/access.css';
@@ -105,27 +105,31 @@ type Props = { children: (user: AccountDto, logout: () => void) => ReactNode };
 
 export default function Access({ children }: Props) {
     const [user, setUser] = useState<AccountDto | null>(null);
-    const [expires, setExpires] = useState(0);
+    const [restoring, setRestoring] = useState(true);
     const [register, setRegister] = useState(false);
     const [visible, setVisible] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
     useEffect(() => {
-        if (!expires) return;
+        let active = true;
         function expire() {
-            forgetSession();
             setUser(null);
-            setExpires(0);
             setError('Сеанс завершено. Увійдіть ще раз.');
         }
         window.addEventListener('starstore-expired', expire);
-        const timer = window.setTimeout(expire, Math.max(0, expires - Date.now()));
+        void restoreSession().then(result => {
+            if (active && result) setUser(result.user);
+        }).catch(() => {
+            if (active) setError('Не вдалося відновити сеанс. Оновіть сторінку.');
+        }).finally(() => {
+            if (active) setRestoring(false);
+        });
         return () => {
-            window.clearTimeout(timer);
+            active = false;
             window.removeEventListener('starstore-expired', expire);
         };
-    }, [expires]);
+    }, []);
 
     async function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -144,8 +148,7 @@ export default function Access({ children }: Props) {
                 setRegister(false);
             }
             const result = await apiRequest<AuthResultDto>('/v1/auth/login', options);
-            setSessionToken(result.access_token, result.user.id);
-            setExpires(Date.parse(result.expires_at));
+            acceptSession(result);
             setVisible(false);
             setUser(result.user);
         } catch (reason) {
@@ -165,18 +168,24 @@ export default function Access({ children }: Props) {
         setBusy(true);
         try {
             await apiRequest<void>('/v1/auth/logout', { method: 'POST', signal: AbortSignal.timeout(6000) });
-            setError('');
-        } catch (reason) {
-            setError(reason instanceof ApiError && reason.problem.status === 401 ? '' :
-                'Ви вийшли на цьому пристрої. Сервер не підтвердив завершення сеансу.');
-        } finally {
             forgetSession();
             setUser(null);
-            setExpires(0);
+            setError('');
+        } catch (reason) {
+            if (!(reason instanceof ApiError && reason.problem.status === 401)) {
+                window.alert('Сервер не підтвердив вихід. Перевірте з’єднання та повторіть спробу.');
+            }
+        } finally {
             setBusy(false);
         }
     }
 
+    if (restoring) return <main className="access-view">
+        <section className="access-panel" role="status">
+            <Brand />
+            <p>Відновлюємо сеанс…</p>
+        </section>
+    </main>;
     if (user?.role === 'manager') return <Staff logout={logout} />;
     if (user) return <>
         {children(user, logout)}

@@ -1,7 +1,7 @@
 import {
     Body, CanActivate, Controller, createParamDecorator, ExecutionContext, ForbiddenException,
     Get, Header, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe,
-    Post, Req, Res, SetMetadata, UnauthorizedException, UnprocessableEntityException,
+    Post, Query, Req, Res, SetMetadata, UnauthorizedException, UnprocessableEntityException,
 } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { DataSource } from 'typeorm';
@@ -54,6 +54,35 @@ class AccessController {
         return this.auth.login(body, res);
     }
 
+    @Post('auth/refresh')
+    @SetMetadata('publicWeb', true)
+    @HttpCode(200)
+    @Header('Cache-Control', 'no-store')
+    refresh(@Req() req: Request) {
+        if (!req.get('Origin') || req.get('Sec-Fetch-Site') === 'cross-site') {
+            throw new ForbiddenException('Trusted browser origin required');
+        }
+        return this.auth.refresh(req);
+    }
+
+    @Post('ws-tickets')
+    @Header('Cache-Control', 'no-store')
+    ticket(@Req() req: WebRequest) {
+        return this.auth.ticket(req.sid);
+    }
+
+    @Get('me/notifications/head')
+    @Header('Cache-Control', 'private, no-store')
+    head(@Req() req: WebRequest) {
+        return this.auth.head(req.account.id);
+    }
+
+    @Get('me/notifications')
+    @Header('Cache-Control', 'private, no-store')
+    history(@Req() req: WebRequest, @Query('after') after?: string, @Query('through') through?: string) {
+        return this.auth.history(req.account.id, after, through);
+    }
+
     @Get('me')
     @Header('Cache-Control', 'private, no-store')
     me(@Req() req: WebRequest) {
@@ -62,8 +91,8 @@ class AccessController {
 
     @Post('auth/logout')
     @HttpCode(204)
-    async logout(@Req() req: WebRequest) {
-        await this.auth.logout(req.sid);
+    async logout(@Req() req: WebRequest, @Res({ passthrough: true }) res: Response) {
+        await this.auth.logout(req.sid, req, res);
     }
 }
 

@@ -1,3 +1,4 @@
+import { Index } from 'typeorm';
 import {Column, Entity, PrimaryColumn, PrimaryGeneratedColumn} from 'typeorm';
 
 @Entity('payment_operations')
@@ -32,7 +33,11 @@ export class ProcessedMessage {
 }
 
 @Entity('notifications')
+@Index('notification_feed', ['user_id', 'position'], { unique: true })
 export class NotificationRecord {
+    @Column({ type: 'bigint', insert: false, update: false })
+    position!: string;
+    @Column('timestamptz', { nullable: true }) published_at!: Date | null;
     @PrimaryGeneratedColumn('uuid') id!: string;
     @Column('uuid') user_id!: string;
     @Column('uuid', {unique: true}) operation_id!: string;

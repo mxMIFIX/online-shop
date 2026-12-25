@@ -2,12 +2,25 @@ import {
     ConflictException, HttpException, Injectable, Logger, OnModuleDestroy,
     UnauthorizedException, UnprocessableEntityException,
 } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { sign, verify, type JwtPayload } from 'jsonwebtoken';
 import { DataSource } from 'typeorm';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { hashPassword, matches } from './password';
 import type { AccountDto, AuthResultDto, CredentialsDto } from '../../../shared/dto';
+
+function digest(value: string) {
+    return createHash('sha256').update(value).digest('hex');
+}
+
+function cookie(req: Request) {
+    return req.headers.cookie?.match(/(?:^|;\s*)star_refresh=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
+const settings = {
+    httpOnly: true, sameSite: 'strict' as const,
+    secure: process.env.COOKIE_SECURE === 'true', path: '/v1/auth',
+};
 
 function credentials(body: unknown): CredentialsDto {
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
@@ -41,6 +54,7 @@ export class AccessService implements OnModuleDestroy {
     }
 
     private async cleanup() {
+        await this.db.query('DELETE FROM ws_tickets WHERE expires_at <= now()');
         await this.db.query('DELETE FROM web_sessions WHERE expires_at <= now()');
         await this.db.query('DELETE FROM login_limits WHERE reset_at <= now()');
     }
@@ -78,17 +92,24 @@ export class AccessService implements OnModuleDestroy {
         }
         const user: AccountDto = { id: row.id, email: row.email, role: row.role };
         const sid = randomUUID();
-        const exp = Math.floor(Date.now() / 1000) + 1800;
-        const token = sign({ exp }, this.key, {
-            subject: user.id, jwtid: sid, algorithm: 'HS256',
-            issuer: 'starstore', audience: 'starstore-web',
-        });
+        const secret = randomBytes(32).toString('hex');
+        const until = Math.floor(Date.now() / 1000) + 604800;
         await this.db.transaction(async manager => {
             await manager.query('DELETE FROM login_limits WHERE email = $1', [email]);
             await manager.query(
-                'INSERT INTO web_sessions(id, user_id, expires_at) VALUES ($1,$2,to_timestamp($3))',
-                [sid, user.id, exp],
+                'INSERT INTO web_sessions(id, user_id, expires_at, refresh_hash) VALUES ($1,$2,to_timestamp($3),$4)',
+                [sid, user.id, until, digest(secret)],
             );
+        });
+        res.cookie('star_refresh', secret, { ...settings, expires: new Date(until * 1000) });
+        return this.issue(user, sid, until);
+    }
+
+    private issue(user: AccountDto, sid: string, until: number): AuthResultDto {
+        const exp = Math.min(until, Math.floor(Date.now() / 1000) + 1800);
+        const token = sign({ exp }, this.key, {
+            subject: user.id, jwtid: sid, algorithm: 'HS256',
+            issuer: 'starstore', audience: 'starstore-web',
         });
         return { access_token: token, expires_at: new Date(exp * 1000).toISOString(), user };
     }
@@ -115,7 +136,60 @@ export class AccessService implements OnModuleDestroy {
         return { user: user as AccountDto, sid: claims.jti as string };
     }
 
-    async logout(sid: string) {
-        await this.db.query('DELETE FROM web_sessions WHERE id = $1', [sid]);
+    async refresh(req: Request) {
+        const secret = cookie(req);
+        if (!secret) throw new UnauthorizedException();
+        const [row] = await this.db.query(`
+            SELECT s.id AS sid, u.id, u.email, u.role, floor(extract(epoch FROM s.expires_at)) AS until
+            FROM web_sessions s JOIN users u ON s.user_id = u.id
+            WHERE s.refresh_hash = $1 AND s.expires_at > now() + interval '1 second'
+        `, [digest(secret)]);
+        if (!row) throw new UnauthorizedException();
+        return this.issue({ id: row.id, email: row.email, role: row.role }, row.sid, Number(row.until));
+    }
+
+    async ticket(sid: string) {
+        const ticket = randomBytes(32).toString('hex');
+        const [row] = await this.db.query(`
+            INSERT INTO ws_tickets(ticket_hash, session_id, expires_at)
+            SELECT $1, id, least(expires_at, clock_timestamp() + interval '30 seconds')
+            FROM web_sessions WHERE id = $2 AND expires_at > clock_timestamp()
+            RETURNING expires_at
+        `, [digest(ticket), sid]);
+        if (!row) throw new UnauthorizedException();
+        return { ticket, expires_at: row.expires_at };
+    }
+
+    async head(id: string) {
+        const [row] = await this.db.query('SELECT notification_position AS head FROM users WHERE id = $1', [id]);
+        if (!row) throw new UnauthorizedException();
+        return { head: Number(row.head) };
+    }
+
+    async history(id: string, after: unknown, through: unknown) {
+        function cursor(input: unknown, fallback: number) {
+            if (input === undefined) return fallback;
+            if (typeof input !== 'string' || !/^(0|[1-9][0-9]{0,15})$/.test(input) ||
+                !Number.isSafeInteger(Number(input))) throw new UnprocessableEntityException('Invalid position');
+            return Number(input);
+        }
+        const start = cursor(after, 0);
+        const end = cursor(through, Number.MAX_SAFE_INTEGER);
+        if (start > end) throw new UnprocessableEntityException('Invalid range');
+        const rows = await this.db.query(`
+            SELECT id, operation_id, message, created_at, position::float8 AS position
+            FROM notifications WHERE user_id = $1 AND position > $2 AND position <= $3
+            ORDER BY notifications.position LIMIT 51
+        `, [id, start, end]);
+        return { items: rows.slice(0, 50), has_more: rows.length > 50 };
+    }
+
+    async logout(sid: string, req: Request, res: Response) {
+        const secret = cookie(req);
+        const [row] = await this.db.query(`
+            WITH revoked AS (DELETE FROM web_sessions WHERE id = $1 RETURNING id, refresh_hash)
+            SELECT pg_notify('web_logout', id::text), refresh_hash FROM revoked
+        `, [sid]);
+        if (secret && row?.refresh_hash === digest(secret)) res.clearCookie('star_refresh', settings);
     }
 }

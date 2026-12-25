@@ -32,6 +32,7 @@ async function bootstrap() {
 
   app.enableCors({
     origin: origins,
+    credentials: true,
 
     allowedHeaders: ['Authorization', 'Content-Type', 'If-Match', 'Idempotency-Key', 'traceparent'],
     methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
