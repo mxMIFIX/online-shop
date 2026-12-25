@@ -36,6 +36,65 @@ x-backend: &backend
     start_period: 15s
 
 services:
+  broker:
+    image: apache/kafka:4.3.1
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: MktFODc3NUQyRjRBRTAwMQ
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@broker:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - broker_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "broker:9092", "--list"]
+      start_period: 25s
+      timeout: 15s
+      interval: 15s
+      retries: 10
+
+  broker-init:
+    image: apache/kafka:4.3.1
+    depends_on:
+      broker:
+        condition: service_healthy
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: ["--bootstrap-server", "broker:9092", "--create", "--if-not-exists", "--topic", "domain-events", "--partitions", "3", "--replication-factor", "1"]
+    restart: "no"
+
+  external-sim:
+    image: python:3.12-slim
+    working_dir: /srv
+    command: ["python", "-B", "server.py"]
+    restart: unless-stopped
+    environment:
+      SIM_DELAY_MS: "${SIM_DELAY_MS:-2000-8000}"
+      SIM_REJECT_SHARE: "${SIM_REJECT_SHARE:-0.15}"
+      SIM_ERROR_SHARE: "${SIM_ERROR_SHARE:-0.05}"
+      SIM_SEED: "${SIM_SEED:-starstore}"
+      SIM_UNAVAILABLE_SECONDS: "${SIM_UNAVAILABLE_SECONDS:-0}"
+      SIM_STATE_FILE: /data/charges.sqlite
+    ports:
+      - "127.0.0.1:${SIM_PORT:-8090}:8090"
+    volumes:
+      - ./infrastructure/external-sim:/srv:ro
+      - acquirer_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8090/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 
   postgres:
     image: postgres:17-alpine
@@ -205,3 +264,5 @@ services:
 
 volumes:
   postgres_data:
+  broker_data:
+  acquirer_data:
