@@ -38,7 +38,7 @@ class Acquirer:
     def charge(self, key, data):
         if not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", key):
             return 400, {"error": "Invalid Idempotency-Key"}
-        if (not isinstance(data, dict) or set(data) != {"order_id", "amount_minor", "currency"}
+        if (not isinstance(data, dict) or set(data) - {"expires_ms"} != {"order_id", "amount_minor", "currency"}
                 or type(data["amount_minor"]) is not int or not 0 < data["amount_minor"] <= 2**53 - 1
                 or data["currency"] != "UAH" or not isinstance(data["order_id"], str)):
             return 422, {"error": "Expected order_id, positive amount_minor and UAH"}
@@ -48,7 +48,11 @@ class Acquirer:
             return 422, {"error": "Invalid order_id"}
         if time.monotonic() < self.until:
             return 503, {"status": "unavailable"}
-        payload = json.dumps([order, data["amount_minor"], "UAH"])
+        deadline = data.get("expires_ms")
+        if deadline is not None and (type(deadline) is not int or deadline <= 0):
+            return 422, {"error": "Invalid expires_ms"}
+        values = [order, data["amount_minor"], "UAH"]
+        payload = json.dumps(values if deadline is None else values + [deadline])
         with closing(sqlite3.connect(self.path, timeout=10)) as db:
             with db:
                 db.execute("INSERT OR IGNORE INTO charges(k,payload) VALUES(?,?)", (key, payload))
@@ -65,11 +69,12 @@ class Acquirer:
             roll = rng.random()
             if roll < self.error:
                 return 503, {"status": "unavailable"}
-            accepted = roll >= self.error + self.reject
+            expired = deadline is not None and time.time_ns() // 1000000 >= deadline
+            accepted = not expired and roll >= self.error + self.reject
             effect = str(uuid.uuid4()) if accepted else None
             reply = {"key": key, "order_id": order, "amount_minor": data["amount_minor"],
                      "currency": "UAH", "status": "accepted" if accepted else "rejected",
-                     "effect_id": effect, "reason": None if accepted else "antifraud_declined"}
+                     "effect_id": effect, "reason": None if accepted else ("expired" if expired else "antifraud_declined")}
             with db:
                 db.execute("UPDATE charges SET result=?,effect_id=? WHERE k=? AND result IS NULL",
                            (json.dumps(reply), effect, key))

@@ -1,0 +1,148 @@
+.delivery {
+    margin: 24px 0 0;
+    padding: 18px 20px;
+    background: #f7f7ff;
+    border: 1px solid #e7e5fa;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.delivery-heading, .delivery-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.delivery-heading {
+    color: #363156;
+    font-weight: 650;
+}
+.delivery-heading svg { color: var(--primary); }
+.delivery-value {
+    overflow-wrap: anywhere;
+    color: var(--text-secondary);
+    margin: 5px 0 0 28px;
+}
+.delivery-controls {
+    min-width: 0;
+    padding: 0;
+    margin: 14px 0 0;
+    border: 0;
+}
+.delivery input {
+    display: block;
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 11px 14px;
+    font: inherit;
+    color: inherit;
+    background: white;
+    border: 1px solid #cecaed;
+    border-radius: 10px;
+}
+.delivery :is(input, button):focus-visible {
+    outline: 3px solid #ad9ffc;
+    outline-offset: 2px;
+}
+.delivery button {
+    padding: 9px 14px;
+    font-weight: 600;
+    color: var(--primary);
+    background: white;
+    border: 1px solid #dcd7fc;
+    border-radius: 10px;
+    min-height: 42px;
+}
+.delivery .delivery-primary { background: var(--primary); color: white; }
+.delivery .delivery-danger { color: #ad304d; border-color: #f4cddd; margin-left: auto; }
+.delivery button:hover:enabled { border-color: currentColor; }
+.delivery .delivery-primary:hover:enabled { background: var(--primary-hover); }
+.delivery .delivery-danger:hover:enabled { background: #ffeff4; }
+.delivery button:disabled { opacity: .55; cursor: not-allowed; }
+.delivery [role="alert"], .delivery [role="status"], .delivery-controls p { margin: 12px 0; }
+.delivery [role="alert"] { color: #9d2f48; }
+.delivery [role="alert"] button { display: block; margin-top: 8px; }
+.delivery [role="status"] { color: #186447; }
+@media (max-width: 600px) {
+    .delivery { padding: 14px; }
+    .delivery-value { margin-left: 0; }
+    .delivery button { width: 100%; }
+    .delivery input { font-size: 16px; }
+}
+
+.delivery-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+}
+.delivery-overview .delivery-controls {
+    grid-area: 1 / 2 / 3 / 3;
+    margin: 0;
+}
+.delivery-overview :is([role="status"], [role="alert"]) { grid-column: 1 / -1; }
+.delivery-overview .delivery-buttons { gap: 14px; }
+.delivery-overview .delivery-danger { background: transparent; border-color: transparent; }
+.payment-summary, .payment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: flex-end;
+}
+.payment-summary .order-final-price { gap: 12px; }
+.store-pay-action, .payment-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color .18s, box-shadow .18s;
+}
+.store-pay-action {
+    background: var(--primary, #6046e8);
+    color: #fff;
+    box-shadow: 0 3px 8px rgb(81 57 195 / 14%);
+}
+.store-pay-action:hover:enabled { background: var(--primary-hover); }
+.store-pay-action:disabled { cursor: wait; opacity: .8; }
+.payment-back { color: var(--primary); background: #f3f1ff; }
+.payment-back:hover { background: #ebe6ff; }
+.payment-dialog {
+    margin: auto;
+    color: inherit;
+    background: white;
+    width: min(390px, calc(100vw - 32px));
+    max-width: 100%;
+    padding: 26px;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 12px 48px #19104424;
+}
+.payment-dialog::backdrop { background: rgb(22 17 54 / 38%); }
+.payment-dialog h3 { font-size: 21px; letter-spacing: -.5px; }
+.payment-dialog p { margin: 12px 0 4px; font-size: 14px; color: var(--text-secondary); }
+.payment-dialog strong { display: block; font-size: 26px; overflow-wrap: anywhere; }
+.payment-actions { margin-top: 24px; gap: 12px; }
+.payment-actions button { flex: 1 0 auto; }
+@media (prefers-reduced-motion: no-preference) {
+    .payment-progress { animation: payment-spin 1s linear infinite; }
+}
+@keyframes payment-spin { to { transform: rotate(360deg); } }
+@media (max-width: 840px) {
+    .delivery-overview { display: block; }
+    .delivery-overview .delivery-controls { margin-top: 16px; }
+    .order-details-footer:has(.payment-summary) { flex-direction: column; align-items: stretch; }
+    .payment-summary { justify-content: space-between; }
+}
+@media (max-width: 600px) {
+    .payment-summary > .order-final-price, .payment-summary > .store-pay-action { width: 100%; }
+    .payment-summary > .order-final-price { flex-wrap: wrap; }
+    .delivery-overview .delivery-buttons { gap: 10px; }
+    .payment-dialog { padding: 20px; }
+}

@@ -35,7 +35,29 @@ x-backend: &backend
     retries: 5
     start_period: 15s
 
+x-payments: &payments
+  build: ./infrastructure/payments
+  restart: unless-stopped
+  environment:
+    <<: *backend-environment
+    PYTHONUNBUFFERED: "1"
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    broker-init:
+      condition: service_completed_successfully
+  volumes:
+    - ./faults:/faults
+
 services:
+  publisher:
+    <<: *payments
+    command: ["python", "events.py", "publisher"]
+
+  worker:
+    <<: *payments
+    command: ["python", "events.py", "worker"]
+
   broker:
     image: apache/kafka:4.3.1
     restart: unless-stopped

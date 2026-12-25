@@ -1,0 +1,53 @@
+[
+  {
+    "stage": "publisher_before_send",
+    "id": "076f9fb1-5f40-4f1c-8e5a-1d4863e09de9",
+    "trace": "4abc864fb9014c4ab75d98e7ad6b9677",
+    "state": "succeeded",
+    "effects": 1,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "charging",
+      "committed",
+      "publisher_before_send",
+      "published",
+      "published"
+    ]
+  },
+  {
+    "stage": "after_external_before_commit",
+    "id": "9357c556-d118-4790-9bf3-05cedfddbf0a",
+    "trace": "23df69790a7b4f5ab134ba38fa2e4143",
+    "state": "succeeded",
+    "effects": 1,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "charging",
+      "after_external_before_commit",
+      "charging",
+      "committed",
+      "published",
+      "published"
+    ]
+  },
+  {
+    "stage": "decline",
+    "id": "16e8cbd7-3b3d-4888-9d3c-abd828071b34",
+    "trace": "cb209a50e75247b5b2fe79ea076c3887",
+    "state": "failed",
+    "effects": 0,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "charging",
+      "committed",
+      "published",
+      "published"
+    ]
+  }
+]

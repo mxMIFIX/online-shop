@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { ApiError } from '../api/client';
+import { useEffect, useRef, useState } from 'react';
+import type { components } from '../../../shared/api';
+import { ApiError, apiRequest, orderHeaders } from '../api/client';
 import { getEditableOrder, updateAddress, cancelOrder } from '../api/orders';
-import '../styles/delivery.css';
+import '../styles/order-payment.css';
 import {
-    MapPin,
+    CreditCard, LoaderCircle, MapPin,
     ChevronDown,
     Clock3,
     CircleCheck,
@@ -53,12 +54,84 @@ const statuses = {
 };
 
 export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
+    const paymentDialog = useRef<HTMLDialogElement>(null);
     const [panel, setPanel] = useState<'view' | 'edit' | 'confirm'>('view');
     const [draft, setDraft] = useState('');
     const [tag, setTag] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+
+    const storageKey = 'starstore:payment:' + userId + ':' + order.id;
+    const [paymentKey, setPaymentKey] = useState(() => sessionStorage.getItem(storageKey));
+    const [operation, setOperation] = useState(order.payment_id);
+    const [paused, setPaused] = useState(false);
+    const paying = Boolean(paymentKey || operation || order.payment_id);
+
+    useEffect(() => {
+        if (paused || order.status !== 'held' || !paying) return;
+        const controller = new AbortController();
+        const signal = controller.signal;
+        let timer: number;
+        let path = operation || order.payment_id;
+        let delay = 2000;
+        async function check() {
+            try {
+                const headers = orderHeaders(userId);
+                if (!path && paymentKey) headers['Idempotency-Key'] = paymentKey;
+                const data = await apiRequest<components['schemas']['PaymentOperation']>(
+                    path ? '/v1/operations/' + path : '/v1/orders/' + order.id + '/payments',
+                    { method: path ? 'GET' : 'POST', headers, signal },
+                    h => { delay = Math.max(1, Number(h.get('Retry-After')) || 2) * 1000; },
+                );
+                if (signal.aborted) return;
+                path = data.id;
+                if (data.state === 'pending' || data.state === 'running') {
+                    timer = window.setTimeout(check, delay);
+                    return;
+                }
+                const updated = await getEditableOrder(userId, order.id);
+                if (signal.aborted) return;
+                sessionStorage.removeItem(storageKey);
+                setPaymentKey(null);
+                setOperation(null);
+                if (data.state === 'succeeded') setNotice('Оплату підтверджено.');
+                else setError(data.result?.reason === 'expired'
+                    ? 'Час резерву минув. Кошти не списано.'
+                    : 'Банк відхилив оплату. Кошти не списано.');
+                onUpdate(updated.order);
+            } catch (e) {
+                if (signal.aborted) return;
+                if (e instanceof ApiError && [409, 422].includes(e.problem.status)) {
+                    sessionStorage.removeItem(storageKey);
+                    setPaymentKey(null);
+                    setOperation(null);
+                    setError('Оплату вже розпочато або резерв завершено. Оновіть замовлення.');
+                } else {
+                    setOperation(path);
+                    setPaused(true);
+                    setError('Зв’язок перервано. Перевірте результат оплати.');
+                }
+            }
+        }
+        timer = window.setTimeout(check, path ? delay : 0);
+        return () => {
+            controller.abort();
+            window.clearTimeout(timer);
+        };
+    }, [operation, order.id, order.status, order.payment_id, paymentKey, paused, paying, storageKey, userId, onUpdate]);
+
+    function beginPayment() {
+        setError('');
+        setNotice('');
+        if (paused) {
+            setPaused(false);
+            return;
+        }
+        const key = sessionStorage.getItem(storageKey) || crypto.randomUUID();
+        sessionStorage.setItem(storageKey, key);
+        setPaymentKey(key);
+    }
 
     async function run(action: 'edit' | 'save' | 'cancel' | 'reload') {
         if (busy) return;
@@ -251,7 +324,7 @@ export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
 
                 </div>
 
-                <section className="delivery" aria-label="Доставка" aria-busy={busy}>
+                <section className={panel === 'view' ? 'delivery delivery-overview' : 'delivery'} aria-label="Доставка" aria-busy={busy}>
                     <div className="delivery-heading">
                         <MapPin size={18} aria-hidden="true"/>
                         Адреса доставки
@@ -259,7 +332,7 @@ export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
                     <p className="delivery-value">
                         {order.delivery_address || 'Адресу ще не вказано'}
                     </p>
-                    {order.status === 'held' && (
+                    {order.status === 'held' && !paying && (
                         <fieldset disabled={busy} className="delivery-controls">
                             {panel === 'view' && (
                                 <div className="delivery-buttons">
@@ -334,14 +407,40 @@ export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
 
                     </div>
 
-                    <div className="order-final-price">
-
-                        <span>Разом</span>
-
-                        <strong>
-                            {formatPrice(order.total_minor)}
-                        </strong>
-
+                    <div className="payment-summary">
+                        <div className="order-final-price">
+                            <span>Разом</span>
+                            <strong>{formatPrice(order.total_minor)}</strong>
+                        </div>
+                        {order.status === 'held' && (
+                            <>
+                                <button type="button" className="store-pay-action" data-action="pay-order"
+                                    disabled={busy || panel !== 'view' || (paying && !paused)}
+                                    aria-live="polite"
+                                    onClick={() => paused ? beginPayment() : paymentDialog.current?.showModal()}>
+                                    {paying && !paused
+                                        ? <LoaderCircle className="payment-progress" size={18} aria-hidden="true"/>
+                                        : <CreditCard size={19} aria-hidden="true"/>}
+                                    {paused ? 'Перевірити оплату' : paying ? 'Очікуємо відповідь банку…' : 'Оплатити'}
+                                </button>
+                                <dialog ref={paymentDialog} className="payment-dialog"
+                                    aria-labelledby={`pay-title-${order.id}`}>
+                                    <h3 id={`pay-title-${order.id}`}>Підтвердити оплату?</h3>
+                                    <p>Замовлення №{shortId}</p>
+                                    <strong>{formatPrice(order.total_minor)}</strong>
+                                    <div className="payment-actions">
+                                        <button type="button" className="payment-back"
+                                            onClick={() => paymentDialog.current?.close()}>Назад</button>
+                                        <button type="button" className="store-pay-action"
+                                            disabled={busy || paying}
+                                            onClick={() => {
+                                                paymentDialog.current?.close();
+                                                beginPayment();
+                                            }}>Підтвердити</button>
+                                    </div>
+                                </dialog>
+                            </>
+                        )}
                     </div>
 
                 </div>

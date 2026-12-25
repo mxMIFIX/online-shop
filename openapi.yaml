@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: StarStore API
   description: API інтернет-магазину StarStore. Тема C13.
-  version: 3.0.0
+  version: 4.0.0
 
 servers:
   - url: http://localhost:3000
@@ -24,6 +24,56 @@ tags:
     description: Керування замовленнями
 
 paths:
+  /v1/orders/{id}/payments:
+    post:
+      tags: [Orders]
+      summary: Почати оплату зарезервованого замовлення
+      operationId: startPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[!-~]+$' }
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '202':
+          description: Операція створена або повторно отримана за ключем
+          headers:
+            Location: { required: true, schema: { type: string } }
+            Retry-After: { required: true, schema: { type: integer, minimum: 1 } }
+            Idempotency-Replayed: { schema: { type: boolean } }
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+            X-Instance-ID: { $ref: '#/components/headers/InstanceId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentOperation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /v1/operations/{id}:
+    get:
+      tags: [Orders]
+      summary: Переглянути власну операцію
+      operationId: readPayment
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Стан оплати та результат
+          headers:
+            Retry-After: { description: Для незавершеної операції, schema: { type: integer, minimum: 1 } }
+            X-Request-ID: { $ref: '#/components/headers/RequestId' }
+            X-Instance-ID: { $ref: '#/components/headers/InstanceId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentOperation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /v1/auth/register:
     post:
       tags:
@@ -895,6 +945,22 @@ components:
           maxLength: 250
           description: Непорожня адреса без керівних символів
 
+    PaymentOperation:
+      type: object
+      required: [id, order_id, state, version, result]
+      properties:
+        id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        state: { type: string, enum: [pending, running, succeeded, failed] }
+        version: { type: integer, minimum: 1 }
+        result:
+          type: [object, 'null']
+          properties:
+            status: { type: string, enum: [accepted, rejected] }
+            reason: { type: [string, 'null'] }
+            effect_id: { type: [string, 'null'], format: uuid }
+            amount_minor: { type: integer }
+            currency: { type: string }
     Order:
       type: object
 
@@ -910,6 +976,7 @@ components:
         - items
 
       properties:
+        payment_id: { type: [string, 'null'], format: uuid }
 
         id:
           type: string

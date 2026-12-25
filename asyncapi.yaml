@@ -1,0 +1,52 @@
+asyncapi: 3.0.0
+info:
+  title: StarStore order events
+  version: 1.0.0
+defaultContentType: application/cloudevents+json
+servers:
+  docker:
+    host: broker:9092
+    protocol: kafka
+channels:
+  orders:
+    address: domain-events
+    description: Ключ повідомлення дорівнює UUID замовлення.
+    messages:
+      orderEvent:
+        $ref: '#/components/messages/OrderEvent'
+operations:
+  publishOrders:
+    action: send
+    channel: { $ref: '#/channels/orders' }
+  receiveOrders:
+    action: receive
+    channel: { $ref: '#/channels/orders' }
+    description: Обробник платежів виконує лише payment.requested.
+components:
+  messages:
+    OrderEvent:
+      name: OrderEvent
+      headers:
+        type: object
+        required: [traceparent]
+        properties:
+          traceparent: { type: string }
+      payload:
+        type: object
+        required: [specversion, id, type, source, subject, time, traceparent, data, datacontenttype]
+        properties:
+          specversion: { type: string, enum: ['1.0'] }
+          id: { type: string, format: uuid }
+          type: { type: string, enum: [order.created, payment.requested, payment.succeeded, payment.failed] }
+          source: { type: string, enum: [/starstore/orders] }
+          subject: { type: string, format: uuid }
+          time: { type: string, format: date-time }
+          traceparent: { type: string }
+          datacontenttype: { type: string, enum: [application/json] }
+          data:
+            type: object
+            required: [order_id, version, operation_id]
+            properties:
+              order_id: { type: string, format: uuid }
+              version: { type: integer, minimum: 1 }
+              operation_id: { type: [string, 'null'], format: uuid }

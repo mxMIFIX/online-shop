@@ -60,7 +60,7 @@ export class OrderExpirationService
                 .where('o.status = :status', {
                     status: OrderStatus.HELD,
                 })
-                .andWhere('o.expires_at <= CURRENT_TIMESTAMP')
+                .andWhere('o.payment_id IS NULL AND o.expires_at <= CURRENT_TIMESTAMP')
                 .orderBy('o.expires_at', 'ASC')
                 .addOrderBy('o.id', 'ASC')
                 .limit(this.batchSize)
@@ -93,7 +93,7 @@ export class OrderExpirationService
                     .andWhere('o.status = :status', {
                         status: OrderStatus.HELD,
                     })
-                    .andWhere('o.expires_at <= CURRENT_TIMESTAMP')
+                    .andWhere('o.payment_id IS NULL AND o.expires_at <= CURRENT_TIMESTAMP')
                     .setLock('pessimistic_write')
                     .setOnLocked('skip_locked')
                     .getOne();

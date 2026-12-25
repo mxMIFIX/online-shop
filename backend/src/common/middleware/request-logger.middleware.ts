@@ -43,6 +43,7 @@ export function requestLogger(
         request.get('traceparent'),
     );
 
+    response.locals.traceId = traceId ?? randomUUID().replace(/-/g, '');
     response.setHeader('X-Request-ID', requestId);
     response.setHeader('X-Instance-ID', instanceId);
 
@@ -66,7 +67,7 @@ export function requestLogger(
         const log = {
             timestamp,
             request_id: requestId,
-            trace_id: traceId,
+            trace_id: request.path.endsWith('/payments') ? response.locals.traceId : traceId,
             instance: instanceId,
             method: request.method,
             route,

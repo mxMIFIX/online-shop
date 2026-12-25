@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/v1/orders/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Почати оплату зарезервованого замовлення */
+        post: operations["startPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/operations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Переглянути власну операцію */
+        get: operations["readPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/register": {
         parameters: {
             query?: never;
@@ -305,7 +339,27 @@ export interface components {
             /** @description Непорожня адреса без керівних символів */
             delivery_address: string;
         };
+        PaymentOperation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_id: string;
+            /** @enum {string} */
+            state: "pending" | "running" | "succeeded" | "failed";
+            version: number;
+            result: {
+                /** @enum {string} */
+                status?: "accepted" | "rejected";
+                reason?: string | null;
+                /** Format: uuid */
+                effect_id?: string | null;
+                amount_minor?: number;
+                currency?: string;
+            } | null;
+        };
         Order: {
+            /** Format: uuid */
+            payment_id?: string | null;
             /**
              * Format: uuid
              * @description Ідентифікатор замовлення
@@ -528,6 +582,73 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    startPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /**
+                 * @description Контекст розподіленого трасування W3C Trace Context. Некоректне значення ігнорується.
+                 * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Операція створена або повторно отримана за ключем */
+            202: {
+                headers: {
+                    Location: string;
+                    "Retry-After": number;
+                    "Idempotency-Replayed"?: boolean;
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOperation"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    readPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Стан оплати та результат */
+            200: {
+                headers: {
+                    /** @description Для незавершеної операції */
+                    "Retry-After"?: number;
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "X-Instance-ID": components["headers"]["InstanceId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOperation"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     registerCustomer: {
         parameters: {
             query?: never;

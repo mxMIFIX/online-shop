@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { OutboxEvent } from '../database/entities/payment.entity';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import {
     Injectable,
@@ -138,6 +140,11 @@ export class OrdersService {
                 }
 
                 await manager.insert(OrderLine, lines);
+                await manager.insert(OutboxEvent, {
+                    event_type: 'order.created', order_id: savedOrder.id,
+                    entity_version: savedOrder.version,
+                    traceparent: '00-' + randomBytes(16).toString('hex') + '-' + randomBytes(8).toString('hex') + '-01',
+                });
 
                 return this.toOrderDto(savedOrder, lines);
             });
@@ -288,7 +295,7 @@ export class OrdersService {
                 .update(ShopOrder)
                 .set({ delivery_address: address, version: () => '"version" + 1' })
                 .where('id = :orderId AND user_id = :owner', { orderId, owner: user.id })
-                .andWhere("status = 'held' AND expires_at > clock_timestamp()")
+                .andWhere("status = 'held' AND payment_id IS NULL AND expires_at > clock_timestamp()")
                 .andWhere(`('"' || id::text || ':' || version::text || '"') = :tag`, { tag: ifMatch })
                 .execute();
 
@@ -315,7 +322,7 @@ export class OrdersService {
                 .update(ShopOrder)
                 .set({ status: OrderStatus.CANCELLED, version: () => '"version" + 1' })
                 .where('id = :orderId AND user_id = :owner', { orderId, owner: user.id })
-                .andWhere("status = 'held' AND expires_at > clock_timestamp()")
+                .andWhere("status = 'held' AND payment_id IS NULL AND expires_at > clock_timestamp()")
                 .execute();
 
             const order = await this.readOrder(manager, user.id, orderId);
@@ -344,6 +351,7 @@ export class OrdersService {
             total_minor: Number(order.total_minor),
             currency: 'UAH',
             version: order.version,
+            payment_id: order.payment_id ?? null,
             delivery_address: order.delivery_address ?? null,
             created_at: order.created_at.toISOString(),
             expires_at: order.expires_at.toISOString(),

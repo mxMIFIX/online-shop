@@ -2,6 +2,7 @@ import json
 import tempfile
 import threading
 import unittest
+import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from server import create_server
@@ -68,6 +69,22 @@ class SimulatorTest(unittest.TestCase):
         self.assertEqual(self.call("/effects")[1]["total_effects"], 0)
         self.start()
         self.assertEqual(self.call()[1]["status"], "accepted")
+
+    def test_expired_reservation(self):
+        self.data["expires_ms"] = 1
+        code, reply = self.call()
+        self.assertEqual(code, 200)
+        self.assertEqual(reply["reason"], "expired")
+        self.assertEqual(self.call("/effects")[1]["total_effects"], 0)
+
+    def test_retry_after_deadline(self):
+        self.data["expires_ms"] = int(time.time() * 1000) + 500
+        result = self.call()
+        self.assertEqual(result[1]["status"], "accepted")
+        time.sleep(0.55)
+        self.start()
+        self.assertEqual(self.call(), result)
+        self.assertEqual(self.call("/effects")[1]["total_effects"], 1)
 
     def test_conflict(self):
         self.assertEqual(self.call()[0], 200)

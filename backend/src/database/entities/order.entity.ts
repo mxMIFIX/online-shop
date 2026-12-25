@@ -60,6 +60,9 @@ export class ShopOrder {
     @Column({ type: 'varchar', length: 250, nullable: true })
     delivery_address!: string | null;
 
+    @Column('uuid', { nullable: true })
+    payment_id!: string | null;
+
     @VersionColumn()
     version!: number;
 

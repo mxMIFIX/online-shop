@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord } from './entities/payment.entity';
 import { OrderEffect } from './entities/order-effect.entity';
 import { WebSession, LoginLimit } from './entities/access.entity';
 
@@ -25,6 +26,7 @@ export const databaseConfig: DataSourceOptions = {
     database: process.env.DB_NAME,
 
     entities: [
+        PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord,
         User,
         WebSession,
         LoginLimit,
