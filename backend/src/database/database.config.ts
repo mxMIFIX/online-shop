@@ -1,3 +1,4 @@
+import { ShipmentRole, ShipmentRecord, ShipmentItem } from './entities/shipment.entity';
 import 'dotenv/config';
 import { PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord } from './entities/payment.entity';
 import { OrderEffect } from './entities/order-effect.entity';
@@ -26,6 +27,7 @@ export const databaseConfig: DataSourceOptions = {
     database: process.env.DB_NAME,
 
     entities: [
+        ShipmentRole, ShipmentRecord, ShipmentItem,
         PaymentOperation, OutboxEvent, ProcessedMessage, NotificationRecord,
         User,
         WebSession,

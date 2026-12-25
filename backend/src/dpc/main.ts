@@ -1,3 +1,4 @@
+import { ShipmentService } from './shipment.service';
 import { readFile } from 'node:fs/promises';
 import 'dotenv/config';
 import { ComputeService } from './compute.service';
@@ -80,7 +81,20 @@ class OrdersApi {
     constructor(
         private readonly service: DpcService,
         private readonly compute: ComputeService,
+        private readonly shipping: ShipmentService,
     ) {}
+
+    @Get('coordinator')
+    @Header('Cache-Control', 'no-store')
+    coordinator(@Query('scope') scope?: string) {
+        return this.shipping.coordinator(scope);
+    }
+
+    @Get('history')
+    @Header('Cache-Control', 'no-store')
+    history(@Query('scope') scope?: string, @Query('after') after?: string) {
+        return this.shipping.history(scope, after);
+    }
 
     private async readPanel(run: unknown, kind: 'panel' | 'batch') {
         const id = run === undefined ? 'live' : run;
@@ -261,6 +275,7 @@ class MetricsApi {
     ],
 
     providers: [
+        ShipmentService,
         ComputeService,
         DpcService,
         OrderProcessor,
