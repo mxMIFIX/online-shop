@@ -49,7 +49,50 @@ x-payments: &payments
   volumes:
     - ./faults:/faults
 
+x-spark: &spark
+  build: ./infrastructure/spark
+  restart: unless-stopped
+  volumes:
+    - reports_data:/data
+
+x-spark-worker: &spark-worker
+  <<: *spark
+  depends_on:
+    spark-master:
+      condition: service_healthy
+  command: ["spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1024m", "spark://spark-master:7077"]
+
 services:
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command: ["spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master", "--port", "7077"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('spark-master',7077),3).close()"]
+      interval: 8s
+      timeout: 5s
+      retries: 15
+
+  spark-worker-1:
+    <<: *spark-worker
+    hostname: spark-worker-1
+
+  spark-worker-2:
+    <<: *spark-worker
+    hostname: spark-worker-2
+
+  spark-runner:
+    <<: *spark
+    hostname: spark-runner
+    depends_on:
+      - spark-worker-1
+      - spark-worker-2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8095/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
   publisher:
     <<: *payments
     command: ["python", "events.py", "publisher"]
@@ -288,3 +331,4 @@ volumes:
   postgres_data:
   broker_data:
   acquirer_data:
+  reports_data:

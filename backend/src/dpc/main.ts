@@ -81,6 +81,52 @@ class OrdersApi {
         private readonly compute: ComputeService,
     ) {}
 
+    private async reportRequest(path: string, data?: object) {
+        try {
+            const response = await fetch('http://spark-runner:8095/' + path, {
+                method: data ? 'POST' : 'GET',
+                headers: { 'Content-Type': 'application/json' },
+                body: data ? JSON.stringify(data) : undefined,
+                signal: AbortSignal.timeout(30000),
+            });
+            if (response.status === 409) throw new HttpException('Report already running', 409);
+            if (response.status === 422) throw new HttpException('Invalid report parameters', 422);
+            if (!response.ok) throw new Error('Report service error');
+            return await response.json();
+        } catch (error) {
+            if (error instanceof HttpException) throw error;
+            throw new HttpException('Spark runner unavailable', 503);
+        }
+    }
+
+    @Post('reports/main/refresh')
+    @HttpCode(202)
+    @Header('Location', '/v1/reports/main')
+    @Header('Retry-After', '2')
+    refreshReport(@Body() body?: Record<string, unknown>) {
+        const options = body ?? {};
+        if (typeof options !== 'object' || Array.isArray(options) ||
+            Object.keys(options).some(k => k !== 'mode' && k !== 'dataset')) {
+            throw new HttpException('Invalid report parameters', 422);
+        }
+        return this.reportRequest('refresh', {
+            dataset: options.dataset ?? 'small',
+            mode: options.mode ?? 'shuffle',
+        });
+    }
+
+    @Get('reports/main')
+    @Header('Cache-Control', 'no-store')
+    reportStatus() {
+        return this.reportRequest('status');
+    }
+
+    @Get('reports/main/reference')
+    reference(@Query('dataset') dataset: string = 'small') {
+        if (dataset !== 'small' && dataset !== 'large') throw new HttpException('Invalid dataset', 422);
+        return this.reportRequest('reference?dataset=' + dataset);
+    }
+
     @Post('compute')
     @HttpCode(200)
     calculate(@Body() input: Record<string, unknown>) {

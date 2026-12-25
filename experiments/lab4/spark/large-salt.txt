@@ -1,0 +1,17 @@
+*(6) HashAggregate(keys=[category#19, week#48], functions=[count(1), sum(qty#4L), sum(amount_minor#5L)], output=[category#19, week#48, orders#66L, units#68L, revenue_minor#70L])
++- Exchange hashpartitioning(category#19, week#48, 8), ENSURE_REQUIREMENTS, [plan_id=89]
+   +- *(5) HashAggregate(keys=[category#19, week#48], functions=[partial_count(1), partial_sum(qty#4L), partial_sum(amount_minor#5L)], output=[category#19, week#48, count#79L, sum#80L, sum#81L])
+      +- *(5) Project [qty#4L, amount_minor#5L, category#19, date_format(date_trunc(week, timestamp_millis(created#3L), Some(UTC)), yyyy-MM-dd, Some(UTC)) AS week#48]
+         +- *(5) SortMergeJoin [product_id#1, salt#29], [product_id#18, salt#37], Inner
+            :- *(2) Sort [product_id#1 ASC NULLS FIRST, salt#29 ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(product_id#1, salt#29, 8), ENSURE_REQUIREMENTS, [plan_id=70]
+            :     +- *(1) Project [product_id#1, created#3L, qty#4L, amount_minor#5L, CASE WHEN (product_id#1 = 00000000-0000-0000-0000-000000000001) THEN cast(pmod(xxhash64(order_id#0, 42), 16) as int) ELSE 0 END AS salt#29]
+            :        +- *(1) Filter (isnotnull(product_id#1) AND CASE WHEN (product_id#1 = 00000000-0000-0000-0000-000000000001) THEN isnotnull(cast(pmod(xxhash64(order_id#0, 42), 16) as int)) ELSE true END)
+            :           +- *(1) ColumnarToRow
+            :              +- FileScan parquet [order_id#0,product_id#1,created#3L,qty#4L,amount_minor#5L] Batched: true, DataFilters: [isnotnull(product_id#1), CASE WHEN (product_id#1 = 00000000-0000-0000-0000-000000000001) THEN is..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/data/c13-v1-large/history.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<order_id:string,product_id:string,created:bigint,qty:bigint,amount_minor:bigint>
+            +- *(4) Sort [product_id#18 ASC NULLS FIRST, salt#37 ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(product_id#18, salt#37, 8), ENSURE_REQUIREMENTS, [plan_id=80]
+                  +- *(3) Generate explode(CASE WHEN (product_id#18 = 00000000-0000-0000-0000-000000000001) THEN org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f1dd012b ELSE [0] END), [product_id#18, category#19], false, [salt#37]
+                     +- *(3) Filter isnotnull(product_id#18)
+                        +- *(3) ColumnarToRow
+                           +- FileScan parquet [product_id#18,category#19] Batched: true, DataFilters: [isnotnull(product_id#18)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/data/c13-v1-large/products.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:string,category:string>

@@ -1,0 +1,568 @@
+{
+  "run_id": "8b5008c537664ca3815999c63db7ddcf",
+  "application": "app-20261225174925-0004",
+  "mode": "recovery",
+  "data": {
+    "dataset": "large",
+    "seed": 13004,
+    "rows": 200000,
+    "hot_product": "00000000-0000-0000-0000-000000000001",
+    "hot_share": 0.5,
+    "files": {
+      "history.parquet": 3725685,
+      "products.parquet": 10306
+    },
+    "bytes": 3735991,
+    "pyarrow": "18.1.0"
+  },
+  "elapsed_ms": 4981.44,
+  "matches": true,
+  "rows": [
+    {
+      "category": "accessories",
+      "week": "2026-11-02",
+      "orders": 2422,
+      "units": 3847,
+      "revenue_minor": 253206900
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-09",
+      "orders": 2515,
+      "units": 4071,
+      "revenue_minor": 268079400
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-16",
+      "orders": 2566,
+      "units": 4127,
+      "revenue_minor": 271402100
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-23",
+      "orders": 2549,
+      "units": 4022,
+      "revenue_minor": 264534500
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-30",
+      "orders": 2438,
+      "units": 3939,
+      "revenue_minor": 257862200
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-07",
+      "orders": 2425,
+      "units": 3963,
+      "revenue_minor": 259564900
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-14",
+      "orders": 2524,
+      "units": 4014,
+      "revenue_minor": 261212300
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-21",
+      "orders": 2481,
+      "units": 3908,
+      "revenue_minor": 256703500
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-02",
+      "orders": 6963,
+      "units": 11132,
+      "revenue_minor": 3640224800
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-09",
+      "orders": 6846,
+      "units": 10860,
+      "revenue_minor": 3552222300
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-16",
+      "orders": 6717,
+      "units": 10874,
+      "revenue_minor": 3555468600
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-23",
+      "orders": 71760,
+      "units": 115184,
+      "revenue_minor": 36935873400
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-30",
+      "orders": 6875,
+      "units": 11004,
+      "revenue_minor": 3598309900
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-07",
+      "orders": 6935,
+      "units": 11123,
+      "revenue_minor": 3638520600
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-14",
+      "orders": 6837,
+      "units": 11111,
+      "revenue_minor": 3632560300
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-21",
+      "orders": 6921,
+      "units": 11015,
+      "revenue_minor": 3599223400
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-02",
+      "orders": 2514,
+      "units": 4034,
+      "revenue_minor": 1086415300
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-09",
+      "orders": 2531,
+      "units": 4076,
+      "revenue_minor": 1097911100
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-16",
+      "orders": 2482,
+      "units": 3988,
+      "revenue_minor": 1076005000
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-23",
+      "orders": 2522,
+      "units": 4064,
+      "revenue_minor": 1094586400
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-30",
+      "orders": 2521,
+      "units": 4039,
+      "revenue_minor": 1087461100
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-07",
+      "orders": 2444,
+      "units": 3881,
+      "revenue_minor": 1044472700
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-14",
+      "orders": 2588,
+      "units": 4102,
+      "revenue_minor": 1105663400
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-21",
+      "orders": 2431,
+      "units": 3946,
+      "revenue_minor": 1060107800
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-02",
+      "orders": 2514,
+      "units": 4113,
+      "revenue_minor": 573513700
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-09",
+      "orders": 2468,
+      "units": 3928,
+      "revenue_minor": 549107700
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-16",
+      "orders": 2540,
+      "units": 4088,
+      "revenue_minor": 569761900
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-23",
+      "orders": 2415,
+      "units": 3928,
+      "revenue_minor": 548212800
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-30",
+      "orders": 2461,
+      "units": 3946,
+      "revenue_minor": 550774100
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-07",
+      "orders": 2552,
+      "units": 4063,
+      "revenue_minor": 566337800
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-14",
+      "orders": 2552,
+      "units": 4118,
+      "revenue_minor": 575131200
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-21",
+      "orders": 2458,
+      "units": 3867,
+      "revenue_minor": 538855900
+    },
+    {
+      "category": "video",
+      "week": "2026-11-02",
+      "orders": 2510,
+      "units": 4098,
+      "revenue_minor": 823795400
+    },
+    {
+      "category": "video",
+      "week": "2026-11-09",
+      "orders": 2539,
+      "units": 4077,
+      "revenue_minor": 819601500
+    },
+    {
+      "category": "video",
+      "week": "2026-11-16",
+      "orders": 2519,
+      "units": 4033,
+      "revenue_minor": 809316800
+    },
+    {
+      "category": "video",
+      "week": "2026-11-23",
+      "orders": 2587,
+      "units": 4140,
+      "revenue_minor": 832674900
+    },
+    {
+      "category": "video",
+      "week": "2026-11-30",
+      "orders": 2469,
+      "units": 3864,
+      "revenue_minor": 776239700
+    },
+    {
+      "category": "video",
+      "week": "2026-12-07",
+      "orders": 2503,
+      "units": 3983,
+      "revenue_minor": 798849200
+    },
+    {
+      "category": "video",
+      "week": "2026-12-14",
+      "orders": 2536,
+      "units": 4069,
+      "revenue_minor": 818373800
+    },
+    {
+      "category": "video",
+      "week": "2026-12-21",
+      "orders": 2570,
+      "units": 4084,
+      "revenue_minor": 818935500
+    }
+  ],
+  "plan": "*(6) HashAggregate(keys=[category#19, week#45], functions=[count(1), sum(qty#32L), sum(amount_minor#33L)], output=[category#19, week#45, orders#61L, units#63L, revenue_minor#65L])\n+- Exchange hashpartitioning(category#19, week#45, 8), ENSURE_REQUIREMENTS, [plan_id=84]\n   +- *(5) HashAggregate(keys=[category#19, week#45], functions=[partial_count(1), partial_sum(qty#32L), partial_sum(amount_minor#33L)], output=[category#19, week#45, count#74L, sum#75L, sum#76L])\n      +- *(5) Project [qty#32L, amount_minor#33L, category#19, date_format(date_trunc(week, timestamp_millis(created#31L), Some(UTC)), yyyy-MM-dd, Some(UTC)) AS week#45]\n         +- *(5) SortMergeJoin [product_id#30], [product_id#18], Inner\n            :- *(2) Sort [product_id#30 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(product_id#30, 8), ENSURE_REQUIREMENTS, [plan_id=66]\n            :     +- *(1) Project [product_id#30, created#31L, qty#32L, amount_minor#33L]\n            :        +- *(1) Filter isnotnull(product_id#30)\n            :           +- *(1) Scan ExistingRDD[order_id#29,product_id#30,created#31L,qty#32L,amount_minor#33L]\n            +- *(4) Sort [product_id#18 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(product_id#18, 8), ENSURE_REQUIREMENTS, [plan_id=75]\n                  +- *(3) Filter isnotnull(product_id#18)\n                     +- *(3) ColumnarToRow\n                        +- FileScan parquet [product_id#18,category#19] Batched: true, DataFilters: [isnotnull(product_id#18)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/data/c13-v1-large/products.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:string,category:string>\n",
+  "metrics": {
+    "stages": [
+      {
+        "stage": 0,
+        "tasks": [
+          {
+            "partition": 0,
+            "executor": "1",
+            "ms": 517,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 0
+          }
+        ],
+        "median_ms": 517,
+        "max_ms": 517,
+        "max_read_rows": 0,
+        "median_read_rows": 0,
+        "total_read_rows": 0
+      },
+      {
+        "stage": 1,
+        "tasks": [
+          {
+            "partition": 0,
+            "executor": "1",
+            "ms": 47,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 0
+          }
+        ],
+        "median_ms": 47,
+        "max_ms": 47,
+        "max_read_rows": 0,
+        "median_read_rows": 0,
+        "total_read_rows": 0
+      },
+      {
+        "stage": 2,
+        "tasks": [
+          {
+            "partition": 1,
+            "executor": "0",
+            "ms": 2134,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 75000
+          },
+          {
+            "partition": 2,
+            "executor": "0",
+            "ms": 315,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 50000
+          },
+          {
+            "partition": 3,
+            "executor": "0",
+            "ms": 204,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 25000
+          },
+          {
+            "partition": 0,
+            "executor": "0",
+            "ms": 305,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 50000
+          }
+        ],
+        "median_ms": 310,
+        "max_ms": 2134,
+        "max_read_rows": 0,
+        "median_read_rows": 0,
+        "total_read_rows": 0
+      },
+      {
+        "stage": 3,
+        "tasks": [
+          {
+            "partition": 0,
+            "executor": "0",
+            "ms": 144,
+            "read_rows": 0,
+            "read_bytes": 0,
+            "write_rows": 500
+          }
+        ],
+        "median_ms": 144,
+        "max_ms": 144,
+        "max_read_rows": 0,
+        "median_read_rows": 0,
+        "total_read_rows": 0
+      },
+      {
+        "stage": 4,
+        "tasks": [
+          {
+            "partition": 0,
+            "executor": "0",
+            "ms": 486,
+            "read_rows": 14565,
+            "read_bytes": 245765,
+            "write_rows": 40
+          },
+          {
+            "partition": 1,
+            "executor": "0",
+            "ms": 97,
+            "read_rows": 10642,
+            "read_bytes": 172535,
+            "write_rows": 40
+          },
+          {
+            "partition": 2,
+            "executor": "0",
+            "ms": 199,
+            "read_rows": 112292,
+            "read_bytes": 1236058,
+            "write_rows": 40
+          },
+          {
+            "partition": 3,
+            "executor": "0",
+            "ms": 63,
+            "read_rows": 15879,
+            "read_bytes": 268337,
+            "write_rows": 40
+          },
+          {
+            "partition": 4,
+            "executor": "0",
+            "ms": 48,
+            "read_rows": 11110,
+            "read_bytes": 179186,
+            "write_rows": 40
+          },
+          {
+            "partition": 5,
+            "executor": "0",
+            "ms": 49,
+            "read_rows": 13845,
+            "read_bytes": 230735,
+            "write_rows": 40
+          },
+          {
+            "partition": 6,
+            "executor": "0",
+            "ms": 53,
+            "read_rows": 10861,
+            "read_bytes": 174421,
+            "write_rows": 40
+          },
+          {
+            "partition": 7,
+            "executor": "0",
+            "ms": 46,
+            "read_rows": 11306,
+            "read_bytes": 181116,
+            "write_rows": 40
+          }
+        ],
+        "median_ms": 58,
+        "max_ms": 486,
+        "max_read_rows": 112292,
+        "median_read_rows": 12575.5,
+        "total_read_rows": 200500
+      },
+      {
+        "stage": 5,
+        "tasks": [
+          {
+            "partition": 0,
+            "executor": "0",
+            "ms": 101,
+            "read_rows": 64,
+            "read_bytes": 2861,
+            "write_rows": 0
+          },
+          {
+            "partition": 1,
+            "executor": "0",
+            "ms": 19,
+            "read_rows": 40,
+            "read_bytes": 2076,
+            "write_rows": 0
+          },
+          {
+            "partition": 2,
+            "executor": "0",
+            "ms": 27,
+            "read_rows": 48,
+            "read_bytes": 2414,
+            "write_rows": 0
+          },
+          {
+            "partition": 3,
+            "executor": "0",
+            "ms": 22,
+            "read_rows": 64,
+            "read_bytes": 3026,
+            "write_rows": 0
+          },
+          {
+            "partition": 4,
+            "executor": "0",
+            "ms": 21,
+            "read_rows": 24,
+            "read_bytes": 1599,
+            "write_rows": 0
+          },
+          {
+            "partition": 5,
+            "executor": "0",
+            "ms": 17,
+            "read_rows": 16,
+            "read_bytes": 1314,
+            "write_rows": 0
+          },
+          {
+            "partition": 6,
+            "executor": "0",
+            "ms": 24,
+            "read_rows": 24,
+            "read_bytes": 1705,
+            "write_rows": 0
+          },
+          {
+            "partition": 7,
+            "executor": "0",
+            "ms": 27,
+            "read_rows": 40,
+            "read_bytes": 2099,
+            "write_rows": 0
+          }
+        ],
+        "median_ms": 23,
+        "max_ms": 101,
+        "max_read_rows": 64,
+        "median_read_rows": 40,
+        "total_read_rows": 320
+      }
+    ],
+    "lost": [
+      {
+        "id": "1",
+        "reason": "Command exited with code 137"
+      }
+    ],
+    "retries": [
+      {
+        "stage": 2,
+        "executor": "1",
+        "reason": "ExecutorLostFailure"
+      }
+    ],
+    "executors": [
+      "0",
+      "1"
+    ]
+  }
+}
