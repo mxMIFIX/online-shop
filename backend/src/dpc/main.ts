@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import 'dotenv/config';
 import { ComputeService } from './compute.service';
 
@@ -80,6 +81,34 @@ class OrdersApi {
         private readonly service: DpcService,
         private readonly compute: ComputeService,
     ) {}
+
+    private async readPanel(run: unknown, kind: 'panel' | 'batch') {
+        const id = run === undefined ? 'live' : run;
+        if (typeof id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(id)) {
+            throw new HttpException('Invalid experiment identifier', 422);
+        }
+        try {
+            const raw = await readFile('/panel/' + id + '/' + kind + '.json', 'utf8');
+            return JSON.parse(raw);
+        } catch (error) {
+            if (id !== 'live' && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+                throw new HttpException('Experiment result not found', 404);
+            }
+            throw new HttpException('Panel unavailable', 503);
+        }
+    }
+
+    @Get('panel')
+    @Header('Cache-Control', 'no-store')
+    panel(@Query('run') run?: string) {
+        return this.readPanel(run, 'panel');
+    }
+
+    @Get('panel/batch')
+    @Header('Cache-Control', 'no-store')
+    batchPanel(@Query('run') run?: string) {
+        return this.readPanel(run, 'batch');
+    }
 
     private async reportRequest(path: string, data?: object) {
         try {

@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: StarStore Marketplace API
-  version: 1.3.0
+  version: 1.4.0
   description: Асинхронне оброблення замовлень та планування відвантажень
 
 servers:
@@ -13,6 +13,42 @@ security:
   - apiToken: []
 
 paths:
+  /v1/panel:
+    get:
+      operationId: getPanel
+      summary: Фіналізовані вікна додавань до кошика
+      parameters:
+        - in: query
+          name: run
+          schema: { type: string, pattern: '^[a-z0-9-]{1,64}$', default: live }
+      responses:
+        '200':
+          description: Кількість додавань за категоріями та вікнами UTC
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartPanel' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /v1/panel/batch:
+    get:
+      operationId: getPanelBatch
+      summary: Пакетний розрахунок додавань із Kafka
+      parameters:
+        - in: query
+          name: run
+          schema: { type: string, pattern: '^[a-z0-9-]{1,64}$', default: live }
+      responses:
+        '200':
+          description: Кількість додавань за категоріями та вікнами UTC
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CartPanel' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /v1/reports/main/refresh:
     post:
       operationId: refreshMainReport
@@ -371,6 +407,26 @@ components:
         format: uuid
 
   schemas:
+    CartPanel:
+      type: object
+      required: [run, window_minutes, delay_minutes, rows]
+      properties:
+        run: { type: string }
+        window_minutes: { type: integer, enum: [5, 10] }
+        delay_minutes: { type: integer, enum: [2, 12] }
+        last_batch: { type: integer }
+        first_final_batch: { type: integer }
+        first_final_ms: { type: integer }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [category, start, end, additions]
+            properties:
+              category: { type: string }
+              start: { type: integer, format: int64, description: Початок у секундах Unix UTC включно }
+              end: { type: integer, format: int64, description: Кінець у секундах Unix UTC виключно }
+              additions: { type: integer, minimum: 1 }
     ReportData:
       type: object
       required: [data, rows]

@@ -1,0 +1,38 @@
+services:
+  broker:
+    networks:
+      default:
+        aliases: [kafka]
+
+  cart-init:
+    image: apache/kafka:4.3.1
+    depends_on:
+      broker:
+        condition: service_healthy
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: ["--bootstrap-server", "broker:9092", "--create", "--if-not-exists", "--topic", "cart-events", "--partitions", "1", "--replication-factor", "1"]
+    restart: "no"
+
+  stream:
+    build: ./infrastructure/stream
+    depends_on:
+      cart-init:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 35s
+    volumes:
+      - panel_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import time,os; assert time.time()-os.stat('/tmp/stream-ready').st_mtime < 60"]
+      start_period: 70s
+      timeout: 5s
+      interval: 10s
+      retries: 9
+
+  api:
+    volumes:
+      - panel_data:/panel:ro
+
+volumes:
+  panel_data:
