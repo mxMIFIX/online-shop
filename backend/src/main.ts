@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm';
 import type { Server } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { OrderExpirationService } from './orders/order-expiration.service';
@@ -21,16 +22,40 @@ async function bootstrap() {
   let draining = false;
   let active = 0;
   const server = app.getHttpServer() as Server;
+  const db = app.get(DataSource);
+  let pending: Promise<boolean> | undefined;
+
+  async function databaseReady(): Promise<boolean> {
+    if (!db.isInitialized) return false;
+    if (!pending) {
+      pending = db.query('SELECT 1')
+        .then(() => true, () => false)
+        .finally(() => { pending = undefined; });
+    }
+    const timeout = new AbortController();
+    try {
+      return await Promise.race([
+        pending,
+        sleep(1000, false, { signal: timeout.signal }),
+      ]);
+    } finally {
+      timeout.abort();
+    }
+  }
+
   app.use(requestLogger);
+  app.getHttpAdapter().get('/ready', async (_req: Request, res: Response) => {
+    const available = !draining && await databaseReady();
+    const ready = !draining && available;
+    res.setHeader('X-Release', '6');
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(ready ? 200 : 503).json({
+      ready, active, instance: process.env.INSTANCE_ID ?? 'local',
+    });
+  });
+
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Release', '6');
-    if (req.method === 'GET' && req.path === '/ready') {
-      res.setHeader('Cache-Control', 'no-store');
-      res.status(draining ? 503 : 200).json({
-        ready: !draining, active, instance: process.env.INSTANCE_ID ?? 'local',
-      });
-      return;
-    }
     if (draining) {
       res.setHeader('Connection', 'close');
       res.setHeader('Retry-After', '2');
