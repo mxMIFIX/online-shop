@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: StarStore Marketplace API
-  version: 1.4.0
+  version: 1.5.0
   description: Асинхронне оброблення замовлень та планування відвантажень
 
 servers:
@@ -13,6 +13,43 @@ security:
   - apiToken: []
 
 paths:
+  /v1/coordinator:
+    get:
+      operationId: getShipmentOwner
+      summary: Власник ролі формування хвилі та ревізія etcd
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, pattern: '^(live|test-[0-9a-f]{32})$', default: live }
+      responses:
+        '200':
+          description: Результат перевірки
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShipmentOwner' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /v1/history:
+    get:
+      operationId: getShipmentHistory
+      summary: Історія реєстрацій та спроб включити замовлення
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, pattern: '^(live|test-[0-9a-f]{32})$', default: live }
+        - name: after
+          in: query
+          schema: { type: string, pattern: '^[0-9]{1,18}$' }
+      responses:
+        '200':
+          description: Результат перевірки
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShipmentPage' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /v1/panel:
     get:
       operationId: getPanel
@@ -407,6 +444,41 @@ components:
         format: uuid
 
   schemas:
+    ShipmentOwner:
+      type: object
+      required: [scope, owner, generation, registered]
+      properties:
+        scope: { type: string }
+        owner: { type: [string, 'null'] }
+        generation: { type: [string, 'null'] }
+        registered: { type: boolean }
+    ShipmentPage:
+      type: object
+      required: [scope, items, next]
+      properties:
+        scope: { type: string }
+        next: { type: [string, 'null'] }
+        items:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/ShipmentRecord' }
+    ShipmentRecord:
+      type: object
+      required: [id, scope, action, owner, generation, current_generation, order_id, wave_id, accepted, reason, sent, clock, created_at]
+      properties:
+        id: { type: string }
+        scope: { type: string }
+        action: { type: string, enum: [register, include] }
+        owner: { type: string }
+        generation: { type: string }
+        current_generation: { type: string }
+        order_id: { type: [string, 'null'], format: uuid }
+        wave_id: { type: [string, 'null'], format: uuid }
+        accepted: { type: boolean }
+        reason: { type: string }
+        sent: { type: string }
+        clock: { type: string }
+        created_at: { type: string, format: date-time }
     CartPanel:
       type: object
       required: [run, window_minutes, delay_minutes, rows]
