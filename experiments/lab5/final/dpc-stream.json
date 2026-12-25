@@ -1,0 +1,1346 @@
+{
+  "stamp": "cac67b03-d46",
+  "input": {
+    "basic": {
+      "range": {
+        "key": "cac67b03-d46-basic",
+        "start": 26,
+        "end": 34
+      },
+      "events": [
+        {
+          "event_id": "c09648d0-555b-49d3-bcee-477c4dbfd875",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 5,
+          "event_time": "2026-01-12T00:01:00.000Z"
+        },
+        {
+          "event_id": "43fc6436-a34b-470a-8963-e6a0e19a4de8",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 2,
+          "event_time": "2026-01-12T00:02:00.000Z"
+        },
+        {
+          "event_id": "70f201ac-8030-4d56-877d-4910cca9d34f",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 3,
+          "event_time": "2026-01-12T00:05:00.000Z"
+        },
+        {
+          "event_id": "c9b144e5-c804-41ab-9f30-6d4c5053a928",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 1,
+          "event_time": "2026-01-12T00:09:00.000Z"
+        },
+        {
+          "event_id": "86d8ea3b-013d-4e72-9853-6a7a021227c8",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 1,
+          "event_time": "2026-01-12T00:10:00.000Z"
+        },
+        {
+          "event_id": "e66eaef8-b619-4d4c-aecf-29f154c90c2b",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 2,
+          "event_time": "2026-01-12T00:14:00.000Z"
+        },
+        {
+          "event_id": "46f24b28-817b-48ca-99c2-1b4e03c0d1ef",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:40:00.000Z"
+        },
+        {
+          "event_id": "c74c7dfc-276b-4c28-889d-5005b5aa5a6b",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:41:00.000Z"
+        }
+      ]
+    },
+    "duplicates": {
+      "range": {
+        "key": "cac67b03-d46-duplicates",
+        "start": 34,
+        "end": 44
+      },
+      "events": [
+        {
+          "event_id": "c09648d0-555b-49d3-bcee-477c4dbfd875",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 5,
+          "event_time": "2026-01-12T00:01:00.000Z"
+        },
+        {
+          "event_id": "c09648d0-555b-49d3-bcee-477c4dbfd875",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 5,
+          "event_time": "2026-01-12T00:01:00.000Z"
+        },
+        {
+          "event_id": "43fc6436-a34b-470a-8963-e6a0e19a4de8",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 2,
+          "event_time": "2026-01-12T00:02:00.000Z"
+        },
+        {
+          "event_id": "70f201ac-8030-4d56-877d-4910cca9d34f",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 3,
+          "event_time": "2026-01-12T00:05:00.000Z"
+        },
+        {
+          "event_id": "c9b144e5-c804-41ab-9f30-6d4c5053a928",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 1,
+          "event_time": "2026-01-12T00:09:00.000Z"
+        },
+        {
+          "event_id": "86d8ea3b-013d-4e72-9853-6a7a021227c8",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 1,
+          "event_time": "2026-01-12T00:10:00.000Z"
+        },
+        {
+          "event_id": "86d8ea3b-013d-4e72-9853-6a7a021227c8",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 1,
+          "event_time": "2026-01-12T00:10:00.000Z"
+        },
+        {
+          "event_id": "e66eaef8-b619-4d4c-aecf-29f154c90c2b",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 2,
+          "event_time": "2026-01-12T00:14:00.000Z"
+        },
+        {
+          "event_id": "46f24b28-817b-48ca-99c2-1b4e03c0d1ef",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:40:00.000Z"
+        },
+        {
+          "event_id": "c74c7dfc-276b-4c28-889d-5005b5aa5a6b",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:41:00.000Z"
+        }
+      ]
+    },
+    "late": {
+      "range": {
+        "key": "cac67b03-d46-late",
+        "start": 44,
+        "end": 52
+      },
+      "events": [
+        {
+          "event_id": "e1f06746-0421-4b18-98aa-9f01207bee7b",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "fc0cd667-4f9e-4c4f-9a84-51b1159f5478",
+          "category": "audio",
+          "qty": 5,
+          "event_time": "2026-01-12T00:01:00.000Z"
+        },
+        {
+          "event_id": "52650ca9-1e1d-4978-9b7e-254ee3241f18",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 1,
+          "event_time": "2026-01-12T00:14:00.000Z"
+        },
+        {
+          "event_id": "ece71279-4772-44e0-a014-d373f68e92c9",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:14:00.000Z"
+        },
+        {
+          "event_id": "18f7f580-8444-4a6e-8d9d-3b9039df7500",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "84dec6ad-6314-432e-a21f-0b876d366293",
+          "category": "offline",
+          "qty": 1,
+          "event_time": "2026-01-12T00:06:00.000Z"
+        },
+        {
+          "event_id": "c9570752-4ca9-4daa-a311-0b9d23cf1462",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "3a6b78e4-99fd-4628-b50b-5e90c748c5ae",
+          "category": "near",
+          "qty": 1,
+          "event_time": "2026-01-12T00:11:00.000Z"
+        },
+        {
+          "event_id": "c2933ae3-2853-4771-8af9-0df91c2cf83e",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "e24bc94f-585a-4060-9459-5fe6c6d9f092",
+          "category": "input",
+          "qty": 1,
+          "event_time": "2026-01-12T00:24:00.000Z"
+        },
+        {
+          "event_id": "81ee4197-c976-4f62-8b3d-ff1d5810264a",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:50:00.000Z"
+        },
+        {
+          "event_id": "654c1edd-35db-4e89-9435-93df1a057aa9",
+          "session_id": "d26ae8f2-93f5-4170-82b9-de3538774dbf",
+          "product_id": "80b8f583-46d6-48a7-9800-97391dec5b44",
+          "category": "__clock__",
+          "qty": 1,
+          "event_time": "2026-01-12T00:51:00.000Z"
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "name": "base",
+      "panel": {
+        "run": "cac67b03-d46-base",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ],
+        "last_batch": 7,
+        "first_final_ms": 3003,
+        "first_final_batch": 6
+      },
+      "batch": {
+        "run": "cac67b03-d46-base",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 0,
+          "rows": 1,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 1,
+          "rows": 1,
+          "watermark": "2026-01-11T23:59:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 2,
+          "rows": 1,
+          "watermark": "2026-01-12T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 3,
+          "rows": 1,
+          "watermark": "2026-01-12T00:03:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 4,
+          "rows": 1,
+          "watermark": "2026-01-12T00:07:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 5,
+          "rows": 1,
+          "watermark": "2026-01-12T00:08:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:38:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 9,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 10,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 11,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 12,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 13,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 14,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 15,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 16,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 17,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 18,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 19,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 20,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 21,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 22,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 23,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 24,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 25,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": null,
+      "hit": null,
+      "replay": false
+    },
+    {
+      "name": "duplicates",
+      "panel": {
+        "run": "cac67b03-d46-duplicates",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ],
+        "last_batch": 9,
+        "first_final_ms": 3246,
+        "first_final_batch": 8
+      },
+      "batch": {
+        "run": "cac67b03-d46-duplicates",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 0,
+          "rows": 1,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 1,
+          "rows": 1,
+          "watermark": "2026-01-11T23:59:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 2,
+          "rows": 1,
+          "watermark": "2026-01-11T23:59:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 3,
+          "rows": 1,
+          "watermark": "2026-01-12T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 4,
+          "rows": 1,
+          "watermark": "2026-01-12T00:03:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 5,
+          "rows": 1,
+          "watermark": "2026-01-12T00:07:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:08:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:08:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 9,
+          "rows": 1,
+          "watermark": "2026-01-12T00:38:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 10,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 11,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 12,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 13,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 14,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 15,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 16,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 17,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": null,
+      "hit": null,
+      "replay": false
+    },
+    {
+      "name": "five",
+      "panel": {
+        "run": "cac67b03-d46-five",
+        "window_minutes": 5,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176300,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176300,
+            "additions": 1
+          },
+          {
+            "category": "audio",
+            "start": 1768176300,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176300,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768176900,
+            "additions": 2
+          }
+        ],
+        "last_batch": 7,
+        "first_final_ms": 2491,
+        "first_final_batch": 4
+      },
+      "batch": {
+        "run": "cac67b03-d46-five",
+        "window_minutes": 5,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176300,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176300,
+            "additions": 1
+          },
+          {
+            "category": "audio",
+            "start": 1768176300,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176300,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768176900,
+            "additions": 2
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 0,
+          "rows": 1,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 1,
+          "rows": 1,
+          "watermark": "2026-01-11T23:59:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 2,
+          "rows": 1,
+          "watermark": "2026-01-12T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 3,
+          "rows": 1,
+          "watermark": "2026-01-12T00:03:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 4,
+          "rows": 1,
+          "watermark": "2026-01-12T00:07:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 5,
+          "rows": 1,
+          "watermark": "2026-01-12T00:08:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:38:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 9,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 10,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 11,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 12,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 13,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 14,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 15,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 16,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 17,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 18,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 19,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 20,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 21,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 22,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 23,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 24,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 25,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": null,
+      "hit": null,
+      "replay": false
+    },
+    {
+      "name": "short",
+      "panel": {
+        "run": "cac67b03-d46-short",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "near",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768177200,
+            "end": 1768177800,
+            "additions": 1
+          }
+        ],
+        "last_batch": 7,
+        "first_final_ms": 1912,
+        "first_final_batch": 2
+      },
+      "batch": {
+        "run": "cac67b03-d46-short",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "offline",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "near",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768177200,
+            "end": 1768177800,
+            "additions": 1
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 0,
+          "rows": 1,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 1,
+          "rows": 1,
+          "watermark": "2026-01-11T23:59:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 2,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 3,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 1
+        },
+        {
+          "batch": 4,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 5,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:22:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:48:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 0,
+          "watermark": "2026-01-12T00:49:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": null,
+      "hit": null,
+      "replay": false,
+      "included": [
+        "e1f06746-0421-4b18-98aa-9f01207bee7b",
+        "52650ca9-1e1d-4978-9b7e-254ee3241f18",
+        "c9570752-4ca9-4daa-a311-0b9d23cf1462",
+        "c2933ae3-2853-4771-8af9-0df91c2cf83e"
+      ],
+      "excluded": [
+        "18f7f580-8444-4a6e-8d9d-3b9039df7500"
+      ],
+      "dropped_share": 0.2
+    },
+    {
+      "name": "long",
+      "panel": {
+        "run": "cac67b03-d46-long",
+        "window_minutes": 10,
+        "delay_minutes": 12,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "offline",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "near",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768177200,
+            "end": 1768177800,
+            "additions": 1
+          }
+        ],
+        "last_batch": 7,
+        "first_final_ms": 2902,
+        "first_final_batch": 6
+      },
+      "batch": {
+        "run": "cac67b03-d46-long",
+        "window_minutes": 10,
+        "delay_minutes": 12,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "offline",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "near",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 1
+          },
+          {
+            "category": "input",
+            "start": 1768177200,
+            "end": 1768177800,
+            "additions": 1
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 0,
+          "rows": 1,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 1,
+          "rows": 1,
+          "watermark": "2026-01-11T23:49:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 2,
+          "rows": 1,
+          "watermark": "2026-01-12T00:02:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 3,
+          "rows": 1,
+          "watermark": "2026-01-12T00:02:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 4,
+          "rows": 1,
+          "watermark": "2026-01-12T00:02:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 5,
+          "rows": 1,
+          "watermark": "2026-01-12T00:02:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:38:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 0,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": null,
+      "hit": null,
+      "replay": false,
+      "included": [
+        "e1f06746-0421-4b18-98aa-9f01207bee7b",
+        "52650ca9-1e1d-4978-9b7e-254ee3241f18",
+        "18f7f580-8444-4a6e-8d9d-3b9039df7500",
+        "c9570752-4ca9-4daa-a311-0b9d23cf1462",
+        "c2933ae3-2853-4771-8af9-0df91c2cf83e"
+      ],
+      "excluded": [],
+      "dropped_share": 0
+    },
+    {
+      "name": "recovery",
+      "panel": {
+        "run": "cac67b03-d46-recovery",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ],
+        "last_batch": 7,
+        "first_final_ms": 2855,
+        "first_final_batch": 6
+      },
+      "batch": {
+        "run": "cac67b03-d46-recovery",
+        "window_minutes": 10,
+        "delay_minutes": 2,
+        "rows": [
+          {
+            "category": "audio",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "input",
+            "start": 1768176000,
+            "end": 1768176600,
+            "additions": 2
+          },
+          {
+            "category": "audio",
+            "start": 1768176600,
+            "end": 1768177200,
+            "additions": 2
+          }
+        ]
+      },
+      "progress": [
+        {
+          "batch": 6,
+          "rows": 1,
+          "watermark": "2026-01-12T00:12:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 7,
+          "rows": 1,
+          "watermark": "2026-01-12T00:38:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 8,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 9,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 10,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 11,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 12,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 13,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 14,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 15,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 16,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 17,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 18,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 19,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 20,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 21,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 22,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 23,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 24,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        },
+        {
+          "batch": 25,
+          "rows": 1,
+          "watermark": "2026-01-12T00:39:00.000Z",
+          "dropped": 0
+        }
+      ],
+      "crash": 6,
+      "hit": {
+        "event": "fault.hit",
+        "place": "stream_after_commit",
+        "run": "cac67b03-d46-recovery",
+        "batch_id": 6
+      },
+      "replay": true
+    }
+  ]
+}

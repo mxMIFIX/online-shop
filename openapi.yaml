@@ -150,6 +150,27 @@ paths:
               schema: { $ref: '#/components/schemas/AuthResult' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /v1/ws:
+    get:
+      tags: [Access]
+      summary: Підписатися на сповіщення в межах сесії
+      description: Після переходу на WebSocket шлюз надсилає ready, далі notification з полем item. Вихід закриває з’єднання кодом 1008.
+      operationId: subscribeNotifications
+      security: [{ wsTicket: [] }]
+      parameters:
+        - in: header
+          name: Origin
+          required: true
+          schema: { type: string, enum: ['http://localhost:5173', 'http://127.0.0.1:5173'] }
+      responses:
+        '101':
+          description: Перехід на WebSocket
+        '401':
+          description: Квиток відсутній, прострочений або вже використаний
+        '403':
+          description: Недозволений Origin
+        '503':
+          description: Шлюз ще не готовий
   /v1/ws-tickets:
     post:
       tags: [Access]
@@ -815,6 +836,11 @@ paths:
 
 components:
   securitySchemes:
+    wsTicket:
+      type: apiKey
+      in: query
+      name: ticket
+      description: Одноразовий квиток із POST /v1/ws-tickets, чинний до 30 секунд
     refreshCookie:
       type: apiKey
       in: cookie

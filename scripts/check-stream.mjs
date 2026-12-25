@@ -1,7 +1,8 @@
+import { createInterface } from 'node:readline';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdir, writeFile, rm, access } from 'node:fs/promises';
 
 const origin = 'http://127.0.0.1:8000/v1/panel';
 const stamp = randomUUID().slice(0, 12);
@@ -86,13 +87,29 @@ async function run(name, source, width = 10, delay = 2, fault = false) {
     const command = ['run', '--rm', '--no-deps', '-T', 'stream', 'python', '-Bu', 'stream.py', JSON.stringify(config)];
     console.log('Running', name, 'window', width, 'delay', delay);
     let crash = null;
+    let hit = null;
     if (fault) {
-        const attempt = compose(command);
-        if (attempt.status === 0 || !attempt.stdout.includes('FAULT_AFTER_COMMIT')) {
-            throw new Error((attempt.stderr + attempt.stdout).slice(-4000));
+        await mkdir('faults', { recursive: true });
+        const marker = 'faults/stream_after_commit_' + run;
+        await writeFile(marker, run, { flag: 'wx' });
+        try {
+            const attempt = compose([...command.slice(0, 4), '-e', 'FAULTS=on', ...command.slice(4)]);
+            const lines = attempt.stdout.split(/\r?\n/).filter(line => line.startsWith('{') && line.includes('fault.hit'));
+            if (attempt.status === 0 || lines.length !== 1) {
+                throw new Error((attempt.stderr + attempt.stdout).slice(-4000));
+            }
+            hit = JSON.parse(lines[0]);
+            assert.equal(hit.event, 'fault.hit');
+            assert.equal(hit.place, 'stream_after_commit');
+            assert.equal(hit.run, run);
+            assert(Number.isSafeInteger(hit.batch_id));
+            await assert.rejects(access(marker), { code: 'ENOENT' });
+            crash = hit.batch_id;
+            console.log(lines[0]);
+            console.log('Restarting from checkpoint', run, 'batch', crash);
+        } finally {
+            await rm(marker, { force: true });
         }
-        crash = Number(attempt.stdout.match(/FAULT_AFTER_COMMIT (\d+)/)[1]);
-        console.log('Restarting from checkpoint', run, 'batch', crash);
     }
     const output = ensure(compose(command));
     if (fault) assert(output.includes('REPLAY_CONFIRMED'));
@@ -106,7 +123,7 @@ async function run(name, source, width = 10, delay = 2, fault = false) {
     const accepted = events.filter(e => e.category !== marker && !(name === 'short' && e.category === 'offline'));
     assert.deepEqual(panel.rows, reference(accepted, width));
     if (name !== 'short') assert.deepEqual(panel.rows, batch.rows);
-    const item = { name, panel, batch, progress, crash, replay: fault };
+    const item = { name, panel, batch, progress, crash, hit, replay: fault };
     if (source === 'late') {
         const kept = new Set(panel.rows.map(row => row.category + ':' + row.start));
         const records = events.filter(e => e.category !== marker);
@@ -124,6 +141,25 @@ async function run(name, source, width = 10, delay = 2, fault = false) {
     return panel.rows;
 }
 
+async function webExperiment() {
+    const child = spawn('docker', ['compose', 'exec', '-T', 'gateway-b', 'python', '-Bu', 'check_live.py'],
+        { stdio: ['ignore', 'pipe', 'inherit'] });
+    const ended = new Promise((resolve, reject) => {
+        child.once('error', reject);
+        child.once('close', resolve);
+    });
+    const lines = [];
+    for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
+        lines.push(line);
+        console.log(line);
+        if (line.trim() === 'RESTART_GATEWAY_A') ensure(compose(['restart', 'gateway-a']));
+    }
+    assert.equal(await ended, 0);
+    assert(lines.includes('PASS WebSocket'));
+    await mkdir('experiments/latest', { recursive: true });
+    await writeFile('experiments/latest/web-live.json', JSON.stringify({ lines }, null, 2));
+}
+
 if (process.argv.includes('--self-test')) {
     assert.deepEqual(reference(basic, 10), reference(duplicates, 10));
     assert.equal(reference(basic, 10).length, 3);
@@ -133,6 +169,7 @@ if (process.argv.includes('--self-test')) {
     console.log('PASS reference and fixtures');
 } else {
     assert(token, 'Set API_TOKEN in .env');
+    if (process.argv.includes('--all')) await webExperiment();
     await get('', 401, false);
     await get('/batch', 401, false);
     await get('?run=invalid!', 422);

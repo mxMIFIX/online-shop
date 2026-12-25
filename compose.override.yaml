@@ -23,6 +23,7 @@ services:
     stop_grace_period: 35s
     volumes:
       - panel_data:/data
+      - ./faults:/faults
     healthcheck:
       test: ["CMD", "python", "-c", "import time,os; assert time.time()-os.stat('/tmp/stream-ready').st_mtime < 60"]
       start_period: 70s

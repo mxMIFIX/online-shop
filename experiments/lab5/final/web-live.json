@@ -1,0 +1,13 @@
+{
+  "lines": [
+    "PASS origin, single use, expiry",
+    "PASS payment between ready and head ['gateway-a', 'gateway-b'] unique 1",
+    "PASS 1008 only for revoked session",
+    "PASS reconnect from 1 through 2",
+    "PASS missing pong 1011 keepalive ping timeout 23.0",
+    "Before {'gateway-a': 10, 'gateway-b': 10}",
+    "RESTART_GATEWAY_A",
+    "After {'gateway-b': 10, 'gateway-a': 10} survived 10 reconnected 10",
+    "PASS WebSocket"
+  ]
+}

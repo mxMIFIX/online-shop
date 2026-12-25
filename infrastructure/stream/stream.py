@@ -96,6 +96,20 @@ def batch(limit=None):
     save("batch.json", result(rows(project(grouped).where(F.col("end") <= limit))))
 
 
+def consume_fault(batch_id):
+    if live or not args.get("fault") or os.getenv("FAULTS") != "on":
+        return
+    marker = Path("/faults") / ("stream_after_commit_" + run)
+    try:
+        marker.unlink()
+    except FileNotFoundError:
+        return
+    save("crash.json", {"batch_id": batch_id})
+    print(json.dumps({"event": "fault.hit", "place": "stream_after_commit",
+                      "run": run, "batch_id": batch_id}), flush=True)
+    os.kill(os.getpid(), signal.SIGKILL)
+
+
 def write_batch(frame, batch_id):
     global first_batch
     if first_batch is None:
@@ -116,10 +130,7 @@ def write_batch(frame, batch_id):
     saved["first_final_ms"] = state.get("first_final_ms", round((time.monotonic() - first_batch) * 1000))
     saved["first_final_batch"] = state.get("first_final_batch", batch_id)
     save("panel.json", saved)
-    if args.get("fault") and not (folder / "crash.json").exists():
-        save("crash.json", {"batch_id": batch_id})
-        print("FAULT_AFTER_COMMIT", batch_id, flush=True)
-        os.kill(os.getpid(), signal.SIGKILL)
+    consume_fault(batch_id)
     if live:
         batch(max(item["end"] for item in saved["rows"]))
 
