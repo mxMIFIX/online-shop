@@ -53,9 +53,9 @@ async function scenario(owner, other, stage, accepted) {
         { items: [{ product_id: product, qty: 1 }] }, { 'Idempotency-Key': randomUUID() });
     const path = '/v1/orders/' + order.id;
     if (stage) {
-        const marker = 'faults/' + stage + '-' + order.id;
+        const marker = 'faults/' + stage;
+        await writeFile(marker, order.id, { flag: 'wx' });
         markers.push(marker);
-        await writeFile(marker, '', { flag: 'wx' });
     }
     const headers = { 'Idempotency-Key': randomUUID(), traceparent: '00-' + trace + '-00f067aa0ba902b7-01' };
     const start = () => api(path + '/payments', 202, owner, {}, headers);
@@ -79,6 +79,21 @@ async function scenario(owner, other, stage, accepted) {
     const effects = await (await fetch(bank + '/effects?key=' + id)).json();
     assert.equal(effects.effects[id].effects, Number(accepted));
     assert.equal(effects.effects[id].result, accepted ? 'accepted' : 'rejected');
+    const outcome = accepted ? 'payment.succeeded' : 'payment.failed';
+    const limit = Date.now() + 90000;
+    let events;
+    do {
+        events = (await db.query(`
+            SELECT id,event_type,published_at,traceparent FROM outbox_events
+            WHERE operation_id=$1 AND event_type IN ('payment.requested',$2)`, [id, outcome])).rows;
+        if (events.length === 2 && events.every(e => e.published_at)) break;
+        await sleep(500);
+    } while (Date.now() < limit);
+    assert.equal(events.length, 2);
+    assert(events.every(e => e.published_at && e.traceparent.split('-')[1] === trace));
+    const requested = events.find(e => e.event_type === 'payment.requested');
+    const final = events.find(e => e.event_type === outcome);
+    assert(requested && final, 'Both outbox events must be published');
     const { rows: [row] } = await db.query(`
         SELECT (SELECT count(*)::int FROM notifications WHERE operation_id=$1) AS notices,
                (SELECT count(*)::int FROM processed_messages m JOIN outbox_events e
@@ -89,14 +104,29 @@ async function scenario(owner, other, stage, accepted) {
     const logs = compose(['logs', '--no-log-prefix', '--no-color', '--since', '10m', 'publisher', 'worker']);
     const http = compose(['logs', '--no-log-prefix', '--no-color', '--since', '10m', 'app-a', 'app-b']);
     assert(http.includes(trace), 'Trace missing in HTTP logs');
-    const steps = logs.split(/\r?\n/).filter(line => line.includes(trace) && line.startsWith('{'))
-        .map(line => JSON.parse(line).stage);
+    const records = logs.split(/\r?\n/).filter(line => line.includes(trace) && line.startsWith('{'))
+        .map(line => JSON.parse(line)).filter(e => e.operation_id === id);
+    const steps = records.map(e => e.stage);
+    const faultHits = records.filter(e => e.event === 'fault.hit');
+    assert.equal(faultHits.length, stage ? 1 : 0);
+    if (stage) {
+        assert.equal(faultHits[0].place, stage);
+        const target = stage === 'publisher_before_send' ? final : requested;
+        assert.equal(faultHits[0].type, target.event_type);
+        assert.equal(faultHits[0].event_id, target.id);
+    }
+    for (const event of [requested, final]) {
+        assert(records.some(e => e.stage === 'published' && e.event_id === event.id),
+            'Missing publication log for ' + event.event_type);
+    }
     for (const name of ['published', 'charging', 'committed', stage].filter(Boolean)) assert(steps.includes(name), name);
     if (stage === 'after_external_before_commit') assert(steps.filter(s => s === 'charging').length >= 2);
     evidence.push({ stage: stage || 'decline', id, trace, state: current.value.state,
-        effects: effects.total_effects, ...row, steps });
+        effects: effects.effects[id].effects, ...row, steps, faultHits, requested_id: requested.id,
+        outcome, outcome_id: final.id, outcome_published: true });
 }
 
+console.log('Checking payment.succeeded and fault.hit');
 await db.connect();
 try {
     await mkdir('faults', { recursive: true });
@@ -105,18 +135,23 @@ try {
     await db.query("INSERT INTO products(id,title,price_minor) VALUES($1,'Payment test',45000)", [product]);
     await db.query('INSERT INTO stock(product_id,qty) VALUES($1,3)', [product]);
     try {
+        compose(['up', '-d', '--no-deps', '--force-recreate', 'publisher', 'worker'], { FAULTS: 'on' });
         simulator(0);
         await scenario(owner, other, 'publisher_before_send', true);
         await scenario(owner, other, 'after_external_before_commit', true);
         simulator(1);
         await scenario(owner, other, '', false);
     } finally {
-        simulator();
+        try {
+            compose(['up', '-d', '--no-deps', '--force-recreate', 'publisher', 'worker'], { FAULTS: 'off' });
+        } finally {
+            simulator();
+        }
     }
     await mkdir('experiments/latest', { recursive: true });
     await writeFile('experiments/latest/web-payments.json', JSON.stringify(evidence, null, 2));
-    console.table(evidence.map(({ stage, state, effects, notices, handled, published }) =>
-        ({ stage, state, effects, notices, handled, published })));
+    console.table(evidence.map(({ stage, state, effects, notices, handled, outcome_published }) =>
+        ({ stage, state, effects, notices, handled, outcome_published })));
     console.log('PASS Web payments');
 } finally {
     for (const file of markers) await rm(file, { force: true });

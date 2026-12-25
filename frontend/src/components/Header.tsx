@@ -83,7 +83,7 @@ export default function Header({
                 <button
                     className="logo"
                     onClick={() => onPageChange('catalog')}
-                    aria-label="StarStore — головна"
+                    aria-label="Головна сторінка StarStore"
                 >
 
                  <span className="logo-icon">

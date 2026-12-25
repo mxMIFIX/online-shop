@@ -24,7 +24,7 @@ export class WebAccess1798200000000 implements MigrationInterface {
         for (const [i, name] of ['BUYER1', 'BUYER2', 'MANAGER'].entries()) {
             const password = process.env[name + '_PASSWORD'];
             if (!password || password.length < 12 || password.length > 128) {
-                throw new Error('Set ' + name + '_PASSWORD (12–128 characters)');
+                throw new Error('Set ' + name + '_PASSWORD (12 to 128 characters)');
             }
             const rows = await q.query(`WITH changed AS (
                 UPDATE users SET password_hash = $1 WHERE id = $2 AND email = $3 RETURNING id

@@ -1,8 +1,8 @@
 [
   {
     "stage": "publisher_before_send",
-    "id": "076f9fb1-5f40-4f1c-8e5a-1d4863e09de9",
-    "trace": "4abc864fb9014c4ab75d98e7ad6b9677",
+    "id": "4856cb59-f83f-484f-be2c-60017abf6923",
+    "trace": "e6544bfcc8604eecbd35298b0cfc734e",
     "state": "succeeded",
     "effects": 1,
     "notices": 1,
@@ -11,15 +11,32 @@
     "steps": [
       "charging",
       "committed",
-      "publisher_before_send",
       "published",
+      "publisher_before_send",
       "published"
-    ]
+    ],
+    "faultHits": [
+      {
+        "stage": "publisher_before_send",
+        "event_id": "8ac3c7aa-ad4d-4a2b-a6a2-0e157613fb7e",
+        "type": "payment.succeeded",
+        "trace_id": "e6544bfcc8604eecbd35298b0cfc734e",
+        "order_id": "28fa3b19-7777-48f6-b60a-0fca944c41d7",
+        "version": 3,
+        "operation_id": "4856cb59-f83f-484f-be2c-60017abf6923",
+        "event": "fault.hit",
+        "place": "publisher_before_send"
+      }
+    ],
+    "requested_id": "ba5cd22f-7864-4be1-8dd0-53b10cb29096",
+    "outcome": "payment.succeeded",
+    "outcome_id": "8ac3c7aa-ad4d-4a2b-a6a2-0e157613fb7e",
+    "outcome_published": true
   },
   {
     "stage": "after_external_before_commit",
-    "id": "9357c556-d118-4790-9bf3-05cedfddbf0a",
-    "trace": "23df69790a7b4f5ab134ba38fa2e4143",
+    "id": "e1403e55-7493-46de-9e43-2543dc333943",
+    "trace": "4bf22a40d3c44f88a0fa54d956a26ce7",
     "state": "succeeded",
     "effects": 1,
     "notices": 1,
@@ -32,22 +49,44 @@
       "committed",
       "published",
       "published"
-    ]
+    ],
+    "faultHits": [
+      {
+        "stage": "after_external_before_commit",
+        "event_id": "cfed0cb3-38e6-4b2e-a48a-19d78c91a20b",
+        "type": "payment.requested",
+        "trace_id": "4bf22a40d3c44f88a0fa54d956a26ce7",
+        "order_id": "e354fa37-f95a-4eda-b5c9-d2ff84fc233f",
+        "version": 2,
+        "operation_id": "e1403e55-7493-46de-9e43-2543dc333943",
+        "event": "fault.hit",
+        "place": "after_external_before_commit"
+      }
+    ],
+    "requested_id": "cfed0cb3-38e6-4b2e-a48a-19d78c91a20b",
+    "outcome": "payment.succeeded",
+    "outcome_id": "ed521c82-11fd-43a5-96a7-e9ec567a40e0",
+    "outcome_published": true
   },
   {
     "stage": "decline",
-    "id": "16e8cbd7-3b3d-4888-9d3c-abd828071b34",
-    "trace": "cb209a50e75247b5b2fe79ea076c3887",
+    "id": "a939c5e3-d28a-4ce1-b3d7-c1c053c8f41c",
+    "trace": "de06da58a7a74b4eb9990ff8bb42618a",
     "state": "failed",
     "effects": 0,
     "notices": 1,
     "handled": 1,
     "published": 1,
     "steps": [
+      "published",
       "charging",
       "committed",
-      "published",
       "published"
-    ]
+    ],
+    "faultHits": [],
+    "requested_id": "52496781-51f1-43b3-8a3a-32c131b17b0a",
+    "outcome": "payment.failed",
+    "outcome_id": "d2edb822-7911-4248-bdab-ab64555fe708",
+    "outcome_published": true
   }
 ]
