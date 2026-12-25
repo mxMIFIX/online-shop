@@ -15,18 +15,23 @@ HANDLER = "payment-acquirer"
 KAFKA = {"bootstrap.servers": "broker:9092"}
 
 
-def log(stage, event):
-    print(json.dumps(dict(stage=stage, event_id=event["id"], type=event["type"],
-                          trace_id=event["traceparent"].split("-")[1], **event["data"])), flush=True)
+def log(stage, envelope, **extra):
+    print(json.dumps(dict(stage=stage, event_id=envelope["id"], type=envelope["type"],
+                          trace_id=envelope["traceparent"].split("-")[1], **envelope["data"], **extra)), flush=True)
 
 
 def crash(stage, event):
-    marker = Path("/faults") / (stage + "-" + event["data"]["order_id"])
+    if os.environ.get("FAULTS") != "on":
+        return
+    marker = Path("/faults") / stage
     try:
+        order = marker.read_text(encoding="utf-8-sig").strip()
+        if order and order != event["data"]["order_id"]:
+            return
         marker.unlink()
     except FileNotFoundError:
         return
-    log(stage, event)
+    log(stage, event, event="fault.hit", place=stage)
     os._exit(71)
 
 
@@ -47,7 +52,7 @@ def publish(db):
                 ORDER BY created_at,id LIMIT 20 FOR UPDATE SKIP LOCKED""").fetchall()
             for row in rows:
                 event = envelope(row)
-                if event["type"] == "payment.requested":
+                if event["type"] == "payment.succeeded":
                     crash("publisher_before_send", event)
                 answers = []
                 producer.produce(TOPIC, key=event["subject"], value=json.dumps(event),

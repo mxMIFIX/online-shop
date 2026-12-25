@@ -41,6 +41,7 @@ x-payments: &payments
   environment:
     <<: *backend-environment
     PYTHONUNBUFFERED: "1"
+    FAULTS: ${FAULTS:-off}
   depends_on:
     migrate:
       condition: service_completed_successfully
