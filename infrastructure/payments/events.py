@@ -1,5 +1,6 @@
 import json
 import os
+import signal
 import sys
 import time
 import urllib.request
@@ -13,6 +14,14 @@ from confluent_kafka import Consumer, Producer
 TOPIC = "domain-events"
 HANDLER = "payment-acquirer"
 KAFKA = {"bootstrap.servers": "broker:9092"}
+
+
+stopping = False
+
+
+def stop(signum, frame):
+    global stopping
+    stopping = True
 
 
 def log(stage, envelope, **extra):
@@ -46,11 +55,13 @@ def envelope(row):
 
 def publish(db):
     producer = Producer({**KAFKA, "enable.idempotence": True, "message.timeout.ms": 12000})
-    while True:
+    while not stopping:
         with db.transaction():
             rows = db.execute("""SELECT * FROM outbox_events WHERE published_at IS NULL
                 ORDER BY created_at,id LIMIT 20 FOR UPDATE SKIP LOCKED""").fetchall()
             for row in rows:
+                if stopping:
+                    break
                 event = envelope(row)
                 if event["type"] == "payment.succeeded":
                     crash("publisher_before_send", event)
@@ -67,6 +78,8 @@ def publish(db):
                 WHERE published_at IS NULL ORDER BY created_at,id
                 LIMIT 30 FOR UPDATE SKIP LOCKED""").fetchall()
             for item in notices:
+                if stopping:
+                    break
                 ack = []
                 producer.produce("notifications", key=str(item["user_id"]),
                                  value=json.dumps({"id": str(item["id"]), "position": item["position"]}),
@@ -141,14 +154,25 @@ def finish(db, event, result):
 def consume(db):
     consumer = Consumer({**KAFKA, "group.id": HANDLER, "auto.offset.reset": "earliest",
                          "enable.auto.commit": False, "enable.auto.offset.store": False})
-    consumer.subscribe([TOPIC])
-    while True:
+    try:
+        consumer.subscribe([TOPIC])
+        process_messages(db, consumer)
+    finally:
+        consumer.close()
+
+
+def process_messages(db, consumer):
+    while not stopping:
         msg = consumer.poll(1)
+        if stopping:
+            break
         if msg is None:
             continue
         if msg.error():
             raise RuntimeError(str(msg.error()))
         event = json.loads(msg.value())
+        if event.get("specversion") != "1.0":
+            raise ValueError("Unsupported CloudEvents version")
         if event["type"] == "payment.requested":
             row = prepare(db, event)
             if row:
@@ -162,6 +186,12 @@ def consume(db):
                     continue
                 crash("after_external_before_commit", event)
                 finish(db, event, result)
+            elif not db.execute("SELECT 1 FROM processed_messages WHERE handler=%s AND event_id=%s",
+                                (HANDLER, event["id"])).fetchone():
+                log("unconfirmed", event)
+                consumer.seek(msg_topic(msg))
+                time.sleep(1)
+                continue
         consumer.commit(message=msg, asynchronous=False)
 
 
@@ -171,7 +201,11 @@ def msg_topic(msg):
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
     with psycopg.connect(host=os.environ["DB_HOST"], port=os.environ["DB_PORT"],
                          user=os.environ["DB_USER"], password=os.environ["DB_PASSWORD"],
                          dbname=os.environ["DB_NAME"], autocommit=True, row_factory=dict_row) as connection:
         {"publisher": publish, "worker": consume}[sys.argv[1]](connection)
+
+    print(json.dumps({"event": "drain.completed", "role": sys.argv[1]}), flush=True)

@@ -837,6 +837,34 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /ready:
+    get:
+      tags: [System]
+      summary: Готовність сервера приймати запити
+      operationId: readinessCheck
+      security: []
+      responses:
+        '200':
+          description: Сервер готовий
+          content:
+            application/json:
+              schema: &readiness
+                type: object
+                required: [ready, active, instance]
+                properties:
+                  ready:
+                    type: boolean
+                  active:
+                    type: integer
+                    minimum: 0
+                  instance:
+                    type: string
+        '503':
+          description: Сервер завершує роботу
+          content:
+            application/json:
+              schema: *readiness
+
 components:
   securitySchemes:
     wsTicket:

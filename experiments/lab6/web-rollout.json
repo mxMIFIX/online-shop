@@ -1,0 +1,90 @@
+{
+  "started": "2026-12-25T20:10:53.117Z",
+  "compatibility": [
+    "PASS default SKU and disabled flag\nPASS old requests, mixed order, replay and stock isolation\nPASS rollback, order history and repeated cancellation\nPASS three concurrent requests for two units [ 201, 201, 409 ]\n┌─────────┬─────────────────────────────┬─────┬─────────────┬─────────┐\n│ (index) │ title                       │ qty │ price_minor │ enabled │\n├─────────┼─────────────────────────────┼─────┼─────────────┼─────────┤\n│ 0       │ 'Mouse Pad'                 │ 191 │ 45000       │ false   │\n│ 1       │ 'Mouse Pad · M · Блакитний' │ 17  │ 49000       │ false   │\n│ 2       │ 'Mouse Pad · L · Рожевий'   │ 5   │ 59000       │ false   │\n│ 3       │ 'Mouse Pad · XL · М’ятний'  │ 7   │ 69000       │ false   │\n└─────────┴─────────────────────────────┴─────┴─────────────┴─────────┘",
+    "PASS previous payment.requested 226bd212-7d7e-41e6-a18f-406fe007a0fa succeeded",
+    "START_PUBLISHER",
+    "UPGRADE_GATEWAY_A",
+    "PASS 1012, surviving gateway and history 1 2 gateway-a"
+  ],
+  "phases": [
+    {
+      "phase": "initial",
+      "total": 64,
+      "errors": 0,
+      "expected": 2,
+      "a": 32,
+      "b": 32
+    },
+    {
+      "phase": "update-a",
+      "total": 470,
+      "errors": 0,
+      "expected": 24,
+      "a": 12,
+      "b": 458
+    },
+    {
+      "phase": "canary",
+      "total": 382,
+      "errors": 0,
+      "expected": 18,
+      "a": 40,
+      "b": 342
+    },
+    {
+      "phase": "update-b",
+      "total": 476,
+      "errors": 0,
+      "expected": 24,
+      "a": 444,
+      "b": 32
+    },
+    {
+      "phase": "final",
+      "total": 98,
+      "errors": 0,
+      "expected": 6,
+      "a": 48,
+      "b": 50
+    }
+  ],
+  "releases": [
+    {
+      "id": "a",
+      "image": "starstore-backend:lab5",
+      "at": "2026-12-25T20:11:46.896Z"
+    },
+    {
+      "id": "b",
+      "image": "starstore-backend:lab5",
+      "at": "2026-12-25T20:12:02.637Z"
+    },
+    {
+      "id": "a",
+      "image": "starstore-backend:local",
+      "at": "2026-12-25T20:12:19.302Z"
+    },
+    {
+      "id": "b",
+      "image": "starstore-backend:local",
+      "at": "2026-12-25T20:12:46.116Z"
+    }
+  ],
+  "images": {
+    "old": "sha256:8da3387943c34daee4fdce8de23f76e1fec51ce75c344b8684afedbd90336520",
+    "current": "sha256:99d1931a7ab117f9957ff3bb299a8caf22e4b10a5954ba2d453d035a22ea5e50"
+  },
+  "drain": {
+    "readiness": 503,
+    "newRequest": 503,
+    "startedLogin": 401
+  },
+  "summary": {
+    "total": 1490,
+    "errors": 0,
+    "seconds": 46.56607580000001,
+    "errorPercent": 0
+  },
+  "passed": true
+}

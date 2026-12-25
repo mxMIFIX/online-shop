@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 from http import HTTPStatus
 from uuid import UUID
 
@@ -15,6 +16,7 @@ NAME = os.environ["GATEWAY_ID"]
 ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
 clients = {}
 ready = asyncio.Event()
+stopping = asyncio.Event()
 
 
 async def connect():
@@ -39,7 +41,9 @@ async def redeem(ticket):
 
 
 async def handshake(ws, request):
-    if request.path == "/health":
+    if stopping.is_set():
+        return ws.respond(HTTPStatus.SERVICE_UNAVAILABLE, "Draining")
+    if request.path in ("/health", "/ready"):
         return ws.respond(HTTPStatus.OK if ready.is_set() else HTTPStatus.SERVICE_UNAVAILABLE, NAME)
     origins = request.headers.get_all("Origin")
     if len(origins) != 1 or origins[0] not in ORIGINS:
@@ -48,6 +52,8 @@ async def handshake(ws, request):
         return ws.respond(HTTPStatus.SERVICE_UNAVAILABLE, "Starting")
     match = re.fullmatch(r"/v1/ws\?ticket=([0-9a-f]{64})", request.path)
     identity = await redeem(match[1]) if match else None
+    if stopping.is_set():
+        return ws.respond(HTTPStatus.SERVICE_UNAVAILABLE, "Draining")
     if not identity:
         return ws.respond(HTTPStatus.UNAUTHORIZED, "Invalid ticket")
     ws.identity = identity
@@ -62,6 +68,9 @@ async def valid(ids):
 
 
 async def handle(ws):
+    if stopping.is_set():
+        await ws.close(1012, "Service restart")
+        return
     _, sid = ws.identity
     clients[ws] = ws.identity
     try:
@@ -135,8 +144,10 @@ async def consume():
     try:
         consumer.subscribe(["notifications"])
         async with await connect() as db:
-            while True:
+            while not stopping.is_set():
                 message = await asyncio.to_thread(consumer.poll, 0.3)
+                if stopping.is_set():
+                    break
                 if consumer.assignment():
                     ready.set()
                 if message is None:
@@ -150,13 +161,43 @@ async def consume():
         await asyncio.to_thread(consumer.close)
 
 
+async def drain():
+    await stopping.wait()
+    ready.clear()
+    connections = list(clients)
+    print(json.dumps({"event": "drain.started", "gateway": NAME, "count": len(connections)}))
+    for i in range(0, len(connections), 4):
+        await asyncio.gather(*(ws.close(1012, "Service restart") for ws in connections[i:i + 4]),
+                             return_exceptions=True)
+        await asyncio.sleep(0.15)
+    await asyncio.sleep(1)
+
+
 async def main():
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(sig, stopping.set)
     async with await connect() as db:
         await db.execute("LISTEN web_logout")
         async with serve(handle, "0.0.0.0", 8080, process_request=handshake,
                          ping_interval=10, ping_timeout=8, close_timeout=3,
                          compression=None, max_size=1024, server_header=None):
-            await asyncio.gather(listen(db), monitor(), consume())
+            listeners = [asyncio.create_task(listen(db)), asyncio.create_task(monitor())]
+            reader = asyncio.create_task(consume())
+            ending = asyncio.create_task(drain())
+            try:
+                done, _ = await asyncio.wait([*listeners, reader, ending], return_when=asyncio.FIRST_COMPLETED)
+                for task in done:
+                    task.result()
+                if not stopping.is_set():
+                    raise RuntimeError("Gateway task stopped")
+                await asyncio.gather(ending, reader)
+            finally:
+                stopping.set()
+                for task in listeners:
+                    task.cancel()
+                await asyncio.gather(*listeners, return_exceptions=True)
+            print(json.dumps({"event": "drain.completed", "gateway": NAME}))
 
 
 if __name__ == "__main__":

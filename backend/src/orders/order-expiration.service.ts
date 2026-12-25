@@ -30,6 +30,16 @@ export class OrderExpirationService
 
     private timer?: NodeJS.Timeout;
     private running = false;
+    private paused = false;
+
+    get busy() {
+        return this.running;
+    }
+
+    pause(): void {
+        this.paused = true;
+        if (this.timer) clearInterval(this.timer);
+    }
 
     constructor(private readonly dataSource: DataSource) {}
 
@@ -48,7 +58,7 @@ export class OrderExpirationService
     }
 
     private async processExpiredOrders(): Promise<void> {
-        if (this.running) return;
+        if (this.paused || this.running) return;
 
         this.running = true;
 
@@ -67,6 +77,7 @@ export class OrderExpirationService
                 .getMany();
 
             for (const order of orders) {
+                if (this.paused) break;
                 try {
                     await this.expireOrder(order.id);
                 } catch {

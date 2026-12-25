@@ -1,4 +1,6 @@
 import hashlib
+import sys
+from confluent_kafka import Producer
 import asyncio
 import json
 import time
@@ -174,6 +176,75 @@ async def balance(token):
     await asyncio.gather(*(ws.close() for ws in after))
 
 
+async def upgrade(token, db):
+    group = []
+    for _ in range(16):
+        ws = await dial(await ticket(token))
+        group.append(ws)
+        if {item.gateway for item in group} == {"gateway-a", "gateway-b"}:
+            break
+    first = next(item for item in group if item.gateway == "gateway-a")
+    other = next(item for item in group if item.gateway == "gateway-b")
+    operation = await payment(token)
+    result = await db.execute("""
+        SELECT id,order_id,entity_version,traceparent,created_at,published_at
+        FROM outbox_events WHERE operation_id=%s AND event_type='payment.requested'
+    """, (operation,))
+    event_id, order_id, version, trace, created, published = await result.fetchone()
+    assert published is None, "Publisher must be stopped for the legacy fixture"
+    event = {
+        "specversion": "1.0", "id": str(event_id), "type": "payment.requested",
+        "source": "/starstore/orders", "subject": str(order_id),
+        "datacontenttype": "application/json", "time": created.isoformat(),
+        "traceparent": trace,
+        "data": {"order_id": str(order_id), "version": version, "operation_id": operation},
+    }
+    producer = Producer({"bootstrap.servers": "broker:9092", "message.timeout.ms": 15000})
+    ack = []
+    producer.produce("domain-events", key=str(order_id), value=json.dumps(event),
+                     headers={"traceparent": trace, "content-type": "application/cloudevents+json"},
+                     on_delivery=lambda error, message: ack.append(error))
+    assert await asyncio.to_thread(producer.flush, 20) == 0 and ack == [None]
+    async with asyncio.timeout(100):
+        while True:
+            response = await db.execute("""
+                SELECT p.state FROM processed_messages m JOIN payment_operations p ON p.id=%s
+                JOIN notifications n ON n.operation_id=p.id
+                WHERE m.handler='payment-acquirer' AND m.event_id=%s
+            """, (operation, event_id))
+            row = await response.fetchone()
+            if row:
+                assert row[0] in ("succeeded", "failed")
+                break
+            await asyncio.sleep(0.5)
+    print("PASS previous payment.requested", event_id, row[0], flush=True)
+    print("START_PUBLISHER", flush=True)
+    items = await asyncio.gather(receive(first, operation), receive(other, operation))
+    assert items[0]["id"] == items[1]["id"]
+    position = items[0]["position"]
+    print("UPGRADE_GATEWAY_A", flush=True)
+    await asyncio.wait_for(first.wait_closed(), 35)
+    assert first.close_code == 1012, first.close_code
+    await asyncio.wait_for(await other.ping(), 5)
+    next_op = await payment(token)
+    delivered = await receive(other, next_op)
+    async with asyncio.timeout(45):
+        while True:
+            try:
+                resumed = await dial(await ticket(token))
+                break
+            except InvalidStatus as error:
+                if error.response.status_code not in (502, 503, 504):
+                    raise
+            except (OSError, TimeoutError):
+                pass
+            await asyncio.sleep(0.5)
+    head = (await api("me/notifications/head", token))["head"]
+    history = await api(f"me/notifications?after={position}&through={head}", token)
+    assert [item["id"] for item in history["items"]] == [delivered["id"]]
+    print("PASS 1012, surviving gateway and history", position, head, resumed.gateway, flush=True)
+
+
 async def main():
     async with await database() as db:
         try:
@@ -181,6 +252,9 @@ async def main():
             owner, second, other = await login(body), await login(body), await login(await account())
             await db.execute("INSERT INTO products(id,title,price_minor) VALUES(%s,'Live test',45000)", (product,))
             await db.execute("INSERT INTO stock(product_id,qty) VALUES(%s,2)", (product,))
+            if "--upgrade" in sys.argv:
+                await upgrade(owner, db)
+                return
             await delivery(owner, second, other, db)
             await heartbeat(second)
             await balance(second)
