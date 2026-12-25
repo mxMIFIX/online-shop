@@ -115,8 +115,55 @@ services:
     volumes:
       - ./faults:/faults
 
+  ray-head:
+    build: ./infrastructure/ray
+    image: starstore-ray:local
+    init: true
+    shm_size: 512mb
+    restart: unless-stopped
+    environment:
+      RAY_SECRET: ${RAY_SECRET:?Set RAY_SECRET}
+      IN_FLIGHT_LIMIT: ${IN_FLIGHT_LIMIT:-3}
+    command:
+      - sh
+      - -ec
+      - ray start --head --port=6379 --num-cpus=0 --include-dashboard=false --object-store-memory=209715200 && exec python ray_orders.py
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ray-worker:
+    build: ./infrastructure/ray
+    image: starstore-ray:local
+    init: true
+    shm_size: 512mb
+    restart: unless-stopped
+    depends_on:
+      ray-head:
+        condition: service_started
+    environment:
+      FAULTS: ${RAY_FAULTS:-off}
+      RAY_SECRET: ${RAY_SECRET:?Set RAY_SECRET}
+    volumes:
+      - ./faults:/faults
+    command:
+      - sh
+      - -ec
+      - |
+        until python -c "import socket; socket.create_connection(('ray-head',6379),2).close()" 2>/dev/null; do sleep 2; done
+        exec ray start --address=ray-head:6379 --num-cpus=3 --object-store-memory=209715200 --block
+
   api:
     <<: *backend
+    depends_on:
+      ray-worker:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+      ray-head:
+        condition: service_healthy
 
     command:
       - node
@@ -128,6 +175,10 @@ services:
     environment:
       <<: *backend-environment
       INSTANCE_ID: api
+      RAY_SECRET: ${RAY_SECRET:?Set RAY_SECRET}
+      DPC_MODE: ${DPC_MODE:-ray}
+      IN_FLIGHT_LIMIT: ${IN_FLIGHT_LIMIT:-3}
+      RECEIVER_DELAY_MS: ${RECEIVER_DELAY_MS:-0}
       API_TOKEN: ${API_TOKEN:?API_TOKEN is required}
       QUEUE_CAPACITY: ${QUEUE_CAPACITY:-20}
       WORKERS: ${WORKERS:-3}

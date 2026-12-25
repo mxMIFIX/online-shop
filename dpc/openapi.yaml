@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: StarStore Marketplace API
-  version: 1.1.0
+  version: 1.2.0
   description: Асинхронне оброблення замовлень та планування відвантажень
 
 servers:
@@ -128,6 +128,15 @@ paths:
       operationId: submitMarketplaceOrder
       summary: Додати заявку до черги
       x-course: receiver
+      description: >
+        Повтор із тим самим ключем і тілом повертає початкову відповідь 202.
+        Інші параметри того самого ключа або повтор order_id без ключа дають 409.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Ключ повторної спроби для одного клієнта DPC
+          schema: { type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$' }
 
       requestBody:
         required: true
@@ -457,6 +466,11 @@ components:
       type: object
 
       properties:
+
+        in_flight_limit: { type: integer, minimum: 1 }
+        peak_in_flight: { type: integer, minimum: 0 }
+        receiver_delay_ms: { type: integer, minimum: 0 }
+        ray_enabled: { type: integer, enum: [0, 1] }
 
         workers:
           type: integer

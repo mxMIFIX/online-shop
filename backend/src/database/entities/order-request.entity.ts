@@ -1,5 +1,6 @@
 import {
     Check,
+    Index,
     Column,
     Entity,
     JoinColumn,
@@ -55,6 +56,10 @@ export class OrderRequest {
         primaryKeyConstraintName: 'order_requests_pkey',
     })
     id!: string;
+
+    @Index('order_request_key', { unique: true })
+    @Column('varchar', { length: 128, nullable: true, select: false })
+    request_key!: string | null;
 
     @Column('uuid')
     product_id!: string;

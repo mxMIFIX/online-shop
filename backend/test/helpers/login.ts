@@ -2,7 +2,7 @@ import { config } from 'dotenv';
 import { resolve } from 'node:path';
 import { api } from './api';
 
-config({ path: resolve(__dirname, '../../../.env') });
+config({ quiet: true, path: resolve(__dirname, '../../../.env') });
 
 export async function login(name: 'buyer1' | 'buyer2' | 'manager') {
     const password = process.env[name.toUpperCase() + '_PASSWORD'];

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { OrderEffect } from './entities/order-effect.entity';
 import { WebSession, LoginLimit } from './entities/access.entity';
 
 import { DataSourceOptions } from 'typeorm';
@@ -32,6 +33,7 @@ export const databaseConfig: DataSourceOptions = {
         ShopOrder,
         OrderLine,
         OrderRequest,
+        OrderEffect,
         IdempotencyKey,
     ],
 

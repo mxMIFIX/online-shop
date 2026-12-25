@@ -7,6 +7,7 @@ import {
     Controller,
     Get,
     Header,
+    Headers,
     HttpCode,
     Module,
     Param,
@@ -48,6 +49,7 @@ import {
 
 import {
     OrderProcessor,
+    EffectReceiver,
     nowMs,
 } from './order-processor';
 
@@ -94,6 +96,7 @@ class OrdersApi {
     @HttpCode(202)
     async submit(
         @Body() body: Job,
+        @Headers('idempotency-key') key: string | undefined,
         @Res({ passthrough: true }) res: Response,
     ) {
 
@@ -102,6 +105,7 @@ class OrdersApi {
             const result = await this.service.submit(
                 body,
                 res.locals.received,
+                key,
             );
 
             res.location(
@@ -177,6 +181,7 @@ class MetricsApi {
     controllers: [
         AppController,
         OrdersApi,
+        EffectReceiver,
         MetricsApi,
     ],
 
