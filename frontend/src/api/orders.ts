@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from './client.ts';
+import { apiRequest, ApiError, orderHeaders } from './client.ts';
 
 import type {
     CreateOrderDto,
@@ -54,7 +54,7 @@ export async function createOrder(
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-User-Id': userId,
+                    ...orderHeaders(userId),
                     'Idempotency-Key': pending.key,
                 },
                 body,
@@ -96,7 +96,7 @@ export async function getOrders(
         `/v1/orders?${params.toString()}`,
         {
             headers: {
-                'X-User-Id': userId,
+                ...orderHeaders(userId),
             },
         },
     );
@@ -111,7 +111,7 @@ export async function getOrderById(
         `/v1/orders/${orderId}`,
         {
             headers: {
-                'X-User-Id': userId,
+                ...orderHeaders(userId),
             },
         },
     );
@@ -121,7 +121,7 @@ export async function getEditableOrder(userId: string, id: string) {
     let tag = '';
     const order = await apiRequest<OrderDto>(
         '/v1/orders/' + id,
-        { headers: { 'X-User-Id': userId }, cache: 'no-store' },
+        { headers: { ...orderHeaders(userId) }, cache: 'no-store' },
         headers => { tag = headers.get('ETag') ?? ''; },
     );
     if (!tag) throw new Error('Missing order ETag');
@@ -132,7 +132,7 @@ export function updateAddress(userId: string, id: string, address: string, tag: 
     return apiRequest<OrderDto>('/v1/orders/' + id, {
         method: 'PATCH',
         headers: {
-            'X-User-Id': userId,
+            ...orderHeaders(userId),
             'Content-Type': 'application/json',
             'If-Match': tag,
         },
@@ -143,6 +143,6 @@ export function updateAddress(userId: string, id: string, address: string, tag: 
 export function cancelOrder(userId: string, id: string) {
     return apiRequest<OrderDto>('/v1/orders/' + id + '/cancel', {
         method: 'POST',
-        headers: { 'X-User-Id': userId },
+        headers: { ...orderHeaders(userId) },
     });
 }

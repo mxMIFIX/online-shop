@@ -1,7 +1,7 @@
+import { login, logout } from './helpers/login';
 import { randomUUID } from 'node:crypto';
 import {
     api,
-    CUSTOMER_ID,
     UNKNOWN_ID,
     expectProblemDetails,
 } from './helpers/api';
@@ -49,6 +49,10 @@ async function getStock(productId: string): Promise<number> {
 }
 
 describe('Order transactions', () => {
+    let customer: string;
+    beforeAll(async () => { customer = await login('buyer1'); }, 10000);
+    afterAll(async () => { await logout(customer); });
+
 
     it('rolls back stock changes when the second product is missing', async () => {
         const product = await getAvailableProduct();
@@ -57,7 +61,7 @@ describe('Order transactions', () => {
 
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .send({
                 items: [
                     {

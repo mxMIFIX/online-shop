@@ -10,8 +10,10 @@ import {
     HttpStatus,
     Param,
     Query,
+    UnprocessableEntityException,
 } from '@nestjs/common';
 
+import { CurrentUserId } from '../auth/access.module';
 import { afterCommitBeforeResponse } from '../common/controlled-fault';
 import type { Response } from 'express';
 
@@ -32,7 +34,7 @@ export class OrdersController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     async createOrder(
-        @Headers('x-user-id') userId: string,
+        @CurrentUserId() userId: string,
         @Headers('idempotency-key') key: string,
         @Body() body: unknown,
         @Res({ passthrough: true }) response: Response,
@@ -56,7 +58,7 @@ export class OrdersController {
 
     @Get()
     async getOrders(
-        @Headers('x-user-id') userId: string,
+        @CurrentUserId() userId: string,
         @Query('limit') limit?: string,
         @Query('cursor') cursor?: string,
     ): Promise<OrderListDto> {
@@ -76,7 +78,7 @@ export class OrdersController {
 
     @Get(':id')
     async getOrderById(
-        @Headers('x-user-id') userId: string,
+        @CurrentUserId() userId: string,
         @Param('id') id: string,
         @Res({ passthrough: true }) response: Response,
     ): Promise<OrderDto> {
@@ -86,7 +88,7 @@ export class OrdersController {
 
     @Patch(':id')
     async updateAddress(
-        @Headers('x-user-id') userId: string,
+        @CurrentUserId() userId: string,
         @Param('id') id: string,
         @Headers('if-match') tag: string | undefined,
         @Body() body: unknown,
@@ -99,10 +101,14 @@ export class OrdersController {
     @Post(':id/cancel')
     @HttpCode(HttpStatus.OK)
     async cancel(
-        @Headers('x-user-id') userId: string,
+        @Body() body: unknown,
+        @CurrentUserId() userId: string,
         @Param('id') id: string,
         @Res({ passthrough: true }) response: Response,
     ): Promise<OrderDto> {
+        if (body != null && (typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length)) {
+            throw new UnprocessableEntityException('Cancellation accepts no fields');
+        }
         const order = await this.ordersService.cancel(userId, id);
         return this.sendOrder(order, response);
     }

@@ -2,38 +2,34 @@ import {useState, useEffect, useRef} from 'react';
 
 import {
     ChevronDown,
-    Check,
+    LogOut,
     Star,
 } from 'lucide-react';
 
 import '../styles/header.css';
-import { USERS } from '../constants/users';
+import type { AccountDto } from '../../../shared/dto';
 
 export type Page = 'catalog' | 'orders' | 'success';
 
 interface HeaderProps {
     currentPage: Page;
     onPageChange: (page: Page) => void;
-    userId: string;
-    onUserChange: (id: string) => void;
+    user: AccountDto;
+    onLogout: () => void;
     disabled?: boolean;
 }
 
 export default function Header({
                                    currentPage,
                                    onPageChange,
-                                   userId,
-                                   onUserChange,
+                                   user,
+                                   onLogout,
                                    disabled = false,
                                }: HeaderProps) {
 
     const [isOpen, setIsOpen] = useState(false);
 
     const profileRef = useRef<HTMLDivElement>(null);
-
-    const currentUser =
-        USERS.find(user => user.id === userId)
-        ?? USERS[0];
 
     useEffect(() => {
 
@@ -155,11 +151,11 @@ export default function Header({
                     >
 
                         <span className="avatar">
-                            {currentUser.initials}
+                            {user.email.slice(0, 2).toUpperCase()}
                         </span>
 
                         <span className="profile-name">
-                            {currentUser.name}
+                            {user.email.split('@')[0]}
                         </span>
 
                         <ChevronDown
@@ -177,42 +173,15 @@ export default function Header({
 
                         <div className="profile-dropdown">
 
-                            {USERS.map(user => (
-
-                                <button
-                                    key={user.id}
-                                    className="profile-option"
-                                    disabled={disabled}
-                                    onClick={() => {
-                                        onUserChange(user.id);
-                                        setIsOpen(false);
-                                    }}
-                                >
-
-                                    <span className="avatar">
-                                        {user.initials}
-                                    </span>
-
-                                    {user.name}
-
-                                    {user.id === userId && (
-                                        <Check
-                                            size={18}
-                                            color="#6046e8"
-                                        />
-                                    )}
-
-                                </button>
-
-                            ))}
-
+                            <div className="profile-email">{user.email}</div>
+                            <button className="profile-option" disabled={disabled} onClick={onLogout}>
+                                <LogOut size={18} />
+                                Вийти
+                            </button>
                         </div>
                     )}
-
                 </div>
-
             </div>
-
         </header>
     );
 }

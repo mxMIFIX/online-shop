@@ -1,3 +1,4 @@
+import { AccessModule } from './auth/access.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,6 +17,7 @@ import {OrdersModule} from "./orders/orders.module";
 
         TypeOrmModule.forRoot(databaseConfig),
 
+        AccessModule,
         ProductsModule,
         OrdersModule,
     ],

@@ -1,7 +1,22 @@
 import type { ProblemDetailsDto } from '../../../shared/dto';
 
 const API_URL =
-    import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    import.meta.env?.VITE_API_URL || 'http://localhost:3000';
+
+let session: { token: string; userId: string } | null = null;
+
+export function setSessionToken(token: string, userId: string) {
+    session = { token, userId };
+}
+
+export function forgetSession() {
+    session = null;
+}
+
+export function orderHeaders(userId: string): Record<string, string> {
+    if (!session || session.userId !== userId) throw new Error('Сеанс завершено');
+    return { Authorization: 'Bearer ' + session.token };
+}
 
 export class ApiError extends Error {
 
@@ -24,11 +39,18 @@ export async function apiRequest<T>(
     onHeaders?: (headers: Headers) => void,
 ): Promise<T> {
 
+    const active = session;
+    const headers = new Headers(options.headers);
+    if (active) headers.set('Authorization', 'Bearer ' + active.token);
     const response = await fetch(
         `${API_URL}${endpoint}`,
-        options,
+        { ...options, headers },
     );
 
+    if (response.status === 401 && active && active === session) {
+        forgetSession();
+        window.dispatchEvent(new Event('starstore-expired'));
+    }
     if (!response.ok) {
 
         const header = response.headers.get('Retry-After')?.trim() ?? '';
@@ -57,5 +79,6 @@ export async function apiRequest<T>(
     }
 
     onHeaders?.(response.headers);
+    if (response.status === 204) return undefined as T;
     return response.json();
 }

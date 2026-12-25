@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { WebSession, LoginLimit } from './entities/access.entity';
 
 import { DataSourceOptions } from 'typeorm';
 import { join } from 'node:path';
@@ -24,6 +25,8 @@ export const databaseConfig: DataSourceOptions = {
 
     entities: [
         User,
+        WebSession,
+        LoginLimit,
         Product,
         Stock,
         ShopOrder,

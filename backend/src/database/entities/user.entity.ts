@@ -1,7 +1,8 @@
 import {
     Entity,
     PrimaryGeneratedColumn,
-    Column
+    Column,
+    Index,
 } from 'typeorm';
 
 export enum UserRole {
@@ -10,6 +11,7 @@ export enum UserRole {
 }
 
 @Entity('users')
+@Index('users_email_lower_idx', { synchronize: false })
 export class User {
 
     @PrimaryGeneratedColumn('uuid')
@@ -17,6 +19,9 @@ export class User {
 
     @Column({ length: 120, unique: true })
     email!: string;
+
+    @Column({ type: 'text', nullable: true, select: false })
+    password_hash!: string | null;
 
     @Column({
         type: 'enum',

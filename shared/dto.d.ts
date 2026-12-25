@@ -17,3 +17,11 @@ export type OrderLineDto = Schemas['OrderLine'];
 export type OrderListDto = Schemas['OrderList'];
 
 export type ProblemDetailsDto = Schemas['ProblemDetails'];
+
+export type AccountDto = Schemas['Account'];
+
+export type AuthResultDto = Schemas['AuthResult'];
+
+export type CredentialsDto = Schemas['Credentials'];
+
+export type StaffProductDto = Schemas['StaffProduct'];

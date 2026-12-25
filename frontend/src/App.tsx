@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import Header from './components/Header';
-import { USERS } from './constants/users';
+import Access from './components/Access';
+import type { AccountDto } from '../../shared/dto';
 import {
     ArrowDownWideNarrow,
     ChevronDown,
@@ -24,11 +25,16 @@ import type {
 
 
 function App() {
+    return <Access>{(user, logout) =>
+        <Store key={user.id} user={user} logout={logout} />
+    }</Access>;
+}
+
+function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
     const [currentPage, setCurrentPage] =
         useState<Page>('catalog');
 
-    const [userId, setUserId] =
-        useState(USERS[0].id);
+    const userId = user.id;
 
     const [products, setProducts] =
         useState<ProductDto[]>([]);
@@ -127,20 +133,6 @@ function App() {
 
             setLoading(false);
         }
-    }
-
-    function changeUser(id: string) {
-
-        if (id === userId || checkoutLoading) {
-            return;
-        }
-
-        setUserId(id);
-        setUnknownResult(false);
-        setCart([]);
-        setOrder(null);
-        setError('');
-        setCurrentPage('catalog');
     }
 
     function addToCart(product: ProductDto) {
@@ -436,8 +428,8 @@ function App() {
 
                     setCurrentPage(page);
                 }}
-                userId={userId}
-                onUserChange={changeUser}
+                user={user}
+                onLogout={logout}
                 disabled={checkoutLoading}
             />
 

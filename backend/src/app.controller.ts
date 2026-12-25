@@ -1,5 +1,6 @@
 import {
     Controller,
+    SetMetadata,
     Get,
 } from '@nestjs/common';
 
@@ -7,6 +8,7 @@ import {
 export class AppController {
 
     @Get('health')
+    @SetMetadata('publicWeb', true)
     health() {
 
         return {

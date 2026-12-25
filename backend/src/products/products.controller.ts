@@ -1,5 +1,6 @@
 import {
     Controller,
+    SetMetadata,
     Get,
     Query,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ export class ProductsController {
     ) {}
 
     @Get()
+    @SetMetadata('publicWeb', true)
     async getProducts(
         @Query('limit') limit?: string,
         @Query('cursor') cursor?: string,

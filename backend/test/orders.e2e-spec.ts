@@ -1,8 +1,7 @@
+import { login, logout } from './helpers/login';
 import { randomUUID } from 'node:crypto';
 import {
     api,
-    CUSTOMER_ID,
-    MANAGER_ID,
     PRODUCT_ID,
     UNKNOWN_ID,
     expectProblemDetails,
@@ -13,11 +12,23 @@ import type {
 } from '../../shared/dto';
 
 describe('Orders API', () => {
+    let customer: string;
+    let manager: string;
+
+    beforeAll(async () => {
+        customer = await login('buyer1');
+        manager = await login('manager');
+    }, 15000);
+
+    afterAll(async () => {
+        await Promise.all([logout(customer), logout(manager)]);
+    });
+
 
     it('GET /v1/orders returns customer orders', async () => {
         const response = await api
             .get('/v1/orders')
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .expect(200);
 
         const data: OrderListDto = response.body;
@@ -26,33 +37,25 @@ describe('Orders API', () => {
         expect(data).toHaveProperty('next_cursor');
     });
 
-    it('rejects missing X-User-Id', async () => {
-        const response = await api
-            .get('/v1/orders');
-
-        expectProblemDetails(response, 422);
+    it('requires an access token', async () => {
+        expectProblemDetails(await api.get('/v1/orders'), 401);
     });
 
-    it('rejects an invalid user identifier', async () => {
-        const response = await api
-            .get('/v1/orders')
-            .set('X-User-Id', 'invalid-id');
-
-        expectProblemDetails(response, 422);
-    });
-
-    it('returns 404 for a missing user', async () => {
-        const response = await api
-            .get('/v1/orders')
+    it('rejects the obsolete identity header even with a valid JWT', async () => {
+        const response = await api.get('/v1/orders')
+            .set('Authorization', customer)
             .set('X-User-Id', UNKNOWN_ID);
+        expectProblemDetails(response, 401);
+    });
 
-        expectProblemDetails(response, 404);
+    it('rejects an invalid token', async () => {
+        expectProblemDetails(await api.get('/v1/orders').set('Authorization', 'Bearer invalid'), 401);
     });
 
     it('rejects order creation by a manager', async () => {
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', MANAGER_ID)
+            .set('Authorization', manager)
             .send({
                 items: [
                     {
@@ -68,7 +71,7 @@ describe('Orders API', () => {
     it('rejects an empty order', async () => {
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .send({ items: [] });
 
         expectProblemDetails(response, 422);
@@ -79,7 +82,7 @@ describe('Orders API', () => {
         async qty => {
             const response = await api
                 .post('/v1/orders').set('Idempotency-Key', randomUUID())
-                .set('X-User-Id', CUSTOMER_ID)
+                .set('Authorization', customer)
                 .send({
                     items: [
                         {
@@ -96,7 +99,7 @@ describe('Orders API', () => {
     it('rejects duplicate products', async () => {
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .send({
                 items: [
                     {
@@ -116,7 +119,7 @@ describe('Orders API', () => {
     it('rejects a price supplied by the customer', async () => {
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .send({
                 items: [
                     {
@@ -133,7 +136,7 @@ describe('Orders API', () => {
     it('returns 404 for a missing product', async () => {
         const response = await api
             .post('/v1/orders').set('Idempotency-Key', randomUUID())
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .send({
                 items: [
                     {
@@ -149,7 +152,7 @@ describe('Orders API', () => {
     it('returns 404 for a missing order', async () => {
         const response = await api
             .get(`/v1/orders/${UNKNOWN_ID}`)
-            .set('X-User-Id', CUSTOMER_ID);
+            .set('Authorization', customer);
 
         expectProblemDetails(response, 404);
     });
@@ -157,7 +160,7 @@ describe('Orders API', () => {
     it('rejects a malformed order cursor', async () => {
         const response = await api
             .get('/v1/orders')
-            .set('X-User-Id', CUSTOMER_ID)
+            .set('Authorization', customer)
             .query({ cursor: 'broken!' });
 
         expectProblemDetails(response, 400);

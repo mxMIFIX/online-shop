@@ -1,3 +1,4 @@
+import type { Request, Response, NextFunction } from 'express';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
@@ -16,12 +17,24 @@ async function bootstrap() {
 
   app.use(requestLogger);
 
-  app.enableCors({
-    origin: [
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-    ],
+  const origins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const origin = req.get('Origin');
+    if (origin !== undefined && !origins.includes(origin)) {
+      res.status(403).type('application/problem+json').json({
+        type: 'about:blank', title: 'Forbidden', status: 403,
+        detail: 'Origin not allowed', instance: req.path,
+      });
+      return;
+    }
+    next();
+  });
 
+  app.enableCors({
+    origin: origins,
+
+    allowedHeaders: ['Authorization', 'Content-Type', 'If-Match', 'Idempotency-Key', 'traceparent'],
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
     exposedHeaders: [
       'Location',
       'ETag',
