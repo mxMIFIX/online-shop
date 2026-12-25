@@ -62,7 +62,19 @@ def publish(db):
                     raise RuntimeError("Kafka did not confirm publication")
                 db.execute("UPDATE outbox_events SET published_at=clock_timestamp() WHERE id=%s", (row["id"],))
                 log("published", event)
-        if not rows:
+        with db.transaction():
+            notices = db.execute("""SELECT id,user_id,position FROM notifications
+                WHERE published_at IS NULL ORDER BY created_at,id
+                LIMIT 30 FOR UPDATE SKIP LOCKED""").fetchall()
+            for item in notices:
+                ack = []
+                producer.produce("notifications", key=str(item["user_id"]),
+                                 value=json.dumps({"id": str(item["id"]), "position": item["position"]}),
+                                 on_delivery=lambda err, msg: ack.append(err))
+                if producer.flush(15) or ack != [None]:
+                    raise RuntimeError("Kafka did not confirm notification")
+                db.execute("UPDATE notifications SET published_at=clock_timestamp() WHERE id=%s", (item["id"],))
+        if not rows and not notices:
             time.sleep(0.25)
 
 

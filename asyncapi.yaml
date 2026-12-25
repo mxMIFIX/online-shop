@@ -1,13 +1,26 @@
 asyncapi: 3.0.0
 info:
   title: StarStore order events
-  version: 1.0.0
+  version: 1.1.0
 defaultContentType: application/cloudevents+json
 servers:
   docker:
     host: broker:9092
     protocol: kafka
 channels:
+  notifications:
+    address: notifications
+    description: Ключем є UUID отримувача. Шлюз перевіряє власника за записом у PostgreSQL.
+    messages:
+      notice:
+        name: NotificationReference
+        contentType: application/json
+        payload:
+          type: object
+          required: [id, position]
+          properties:
+            id: { type: string, format: uuid }
+            position: { type: integer, minimum: 1 }
   orders:
     address: domain-events
     description: Ключ повідомлення дорівнює UUID замовлення.
@@ -15,6 +28,13 @@ channels:
       orderEvent:
         $ref: '#/components/messages/OrderEvent'
 operations:
+  publishNotifications:
+    action: send
+    channel: { $ref: '#/channels/notifications' }
+  receiveNotifications:
+    action: receive
+    channel: { $ref: '#/channels/notifications' }
+    description: Окремі групи live-gateway-a і live-gateway-b.
   publishOrders:
     action: send
     channel: { $ref: '#/channels/orders' }

@@ -1,3 +1,4 @@
+import NotificationBell from './NotificationBell';
 import {useState, useEffect, useRef} from 'react';
 
 import {
@@ -138,48 +139,51 @@ export default function Header({
 
                 </nav>
 
-                <div
-                    className="profile"
-                    ref={profileRef}
-                >
-
-                    <button
-                        className="profile-button"
-                        onClick={() => setIsOpen(!isOpen)}
-                        disabled={disabled}
-                        aria-expanded={isOpen}
+                <div className="account-actions">
+                    <NotificationBell key={user.id} userId={user.id} />
+                    <div
+                        className="profile"
+                        ref={profileRef}
                     >
 
-                        <span className="avatar">
-                            {user.email.slice(0, 2).toUpperCase()}
-                        </span>
+                        <button
+                            className="profile-button"
+                            onClick={() => setIsOpen(!isOpen)}
+                            disabled={disabled}
+                            aria-expanded={isOpen}
+                        >
 
-                        <span className="profile-name">
-                            {user.email.split('@')[0]}
-                        </span>
+                            <span className="avatar">
+                                {user.email.slice(0, 2).toUpperCase()}
+                            </span>
 
-                        <ChevronDown
-                            size={18}
-                            className={
-                                isOpen
-                                    ? 'chevron rotated'
-                                    : 'chevron'
-                            }
-                        />
+                            <span className="profile-name">
+                                {user.email.split('@')[0]}
+                            </span>
 
-                    </button>
+                            <ChevronDown
+                                size={18}
+                                className={
+                                    isOpen
+                                        ? 'chevron rotated'
+                                        : 'chevron'
+                                }
+                            />
 
-                    {isOpen && (
+                        </button>
 
-                        <div className="profile-dropdown">
+                        {isOpen && (
 
-                            <div className="profile-email">{user.email}</div>
-                            <button className="profile-option" disabled={disabled} onClick={onLogout}>
-                                <LogOut size={18} />
-                                Вийти
-                            </button>
-                        </div>
-                    )}
+                            <div className="profile-dropdown">
+
+                                <div className="profile-email">{user.email}</div>
+                                <button className="profile-option" disabled={disabled} onClick={onLogout}>
+                                    <LogOut size={18} />
+                                    Вийти
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         </header>
