@@ -32,11 +32,41 @@ async function api(path, code, token, body, extra = {}) {
     return { value, headers: r.headers };
 }
 
-async function account() {
+let manager;
+
+async function account(staff = false) {
     const data = { email: randomUUID() + '@example.com', password: randomUUID() };
     const { value } = await api('/v1/auth/register', 201, null, data);
     users.push(value.id);
+    if (staff) await db.query("UPDATE users SET role='manager' WHERE id=$1", [value.id]);
     return (await api('/v1/auth/login', 200, null, data)).value.access_token;
+}
+
+async function verifyShipping(id, owner, accepted, operation) {
+    const path = '/v1/staff/orders/' + id + '/ship';
+    await api(path, 403, owner, {});
+    if (!accepted) {
+        await api(path, 409, manager, {});
+        return 'blocked';
+    }
+    const stock = async () => (await db.query('SELECT qty FROM stock WHERE product_id=$1', [product])).rows[0].qty;
+    const before = await stock();
+    const notice = await db.query('SELECT message FROM notifications WHERE operation_id=$1', [operation]);
+    assert(notice.rows[0].message.includes('залишилося ' + before + ' шт.'));
+    const queue = (await api('/v1/staff/dispatch', 200, manager)).value;
+    assert(queue.length === 50 || queue.some(item => item.id === id));
+    const ship = () => api(path, 200, manager, {});
+    const [first, repeat] = await Promise.all([ship(), ship()]);
+    assert.deepEqual(first.value, repeat.value);
+    assert.equal(first.value.status, 'shipped');
+    assert.equal((await api('/v1/orders/' + id, 200, owner)).value.status, 'shipped');
+    assert.equal(await stock(), before);
+    const { rows: [result] } = await db.query(`
+        SELECT (SELECT count(*)::int FROM notifications WHERE shipped_order_id=$1) AS notices,
+               (SELECT count(*)::int FROM outbox_events WHERE order_id=$1 AND event_type='order.shipped') AS events
+    `, [id]);
+    assert.deepEqual(result, { notices: 1, events: 1 });
+    return 'shipped';
 }
 
 function simulator(reject) {
@@ -121,7 +151,8 @@ async function scenario(owner, other, stage, accepted) {
     }
     for (const name of ['published', 'charging', 'committed', stage].filter(Boolean)) assert(steps.includes(name), name);
     if (stage === 'after_external_before_commit') assert(steps.filter(s => s === 'charging').length >= 2);
-    evidence.push({ stage: stage || 'decline', id, trace, state: current.value.state,
+    const shipping = await verifyShipping(order.id, owner, accepted, id);
+    evidence.push({ shipping, stage: stage || 'decline', id, trace, state: current.value.state,
         effects: effects.effects[id].effects, ...row, steps, faultHits, requested_id: requested.id,
         outcome, outcome_id: final.id, outcome_published: true });
 }
@@ -132,6 +163,7 @@ try {
     await mkdir('faults', { recursive: true });
     const owner = await account();
     const other = await account();
+    manager = await account(true);
     await db.query("INSERT INTO products(id,title,price_minor) VALUES($1,'Payment test',45000)", [product]);
     await db.query('INSERT INTO stock(product_id,qty) VALUES($1,3)', [product]);
     try {
@@ -150,8 +182,8 @@ try {
     }
     await mkdir('experiments/latest', { recursive: true });
     await writeFile('experiments/latest/web-payments.json', JSON.stringify(evidence, null, 2));
-    console.table(evidence.map(({ stage, state, effects, notices, handled, outcome_published }) =>
-        ({ stage, state, effects, notices, handled, outcome_published })));
+    console.table(evidence.map(({ stage, state, shipping, effects, notices, handled, outcome_published }) =>
+        ({ stage, state, shipping, effects, notices, handled, outcome_published })));
     console.log('PASS Web payments');
 } finally {
     for (const file of markers) await rm(file, { force: true });

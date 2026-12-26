@@ -141,9 +141,16 @@ def finish(db, event, result):
                            (ok, op["order_id"], op["id"])).fetchone()
         if not order:
             raise RuntimeError("Reservation lost")
+        message = "Час резерву минув" if result.get("reason") == "expired" else "Банк відхилив оплату"
+        if ok:
+            rows = db.execute("""SELECT p.title, s.qty FROM order_lines l
+                               JOIN products p ON p.id=l.product_id
+                               JOIN stock s ON s.product_id=l.product_id
+                               WHERE l.order_id=%s ORDER BY p.title,p.id""", (op["order_id"],)).fetchall()
+            balances = [f"{row['title']}: залишилося {row['qty']} шт." for row in rows]
+            message = "Замовлення оплачено. " + " ".join(balances)
         db.execute("""INSERT INTO notifications(user_id,operation_id,message) VALUES(%s,%s,%s)""",
-                   (op["user_id"], op["id"], "Замовлення оплачено" if ok else
-                    ("Час резерву минув" if result["reason"] == "expired" else "Банк відхилив оплату")))
+                   (op["user_id"], op["id"], message))
         db.execute("""INSERT INTO outbox_events(event_type,order_id,entity_version,operation_id,traceparent)
                       VALUES(%s,%s,%s,%s,%s)""",
                    ("payment.succeeded" if ok else "payment.failed", op["order_id"], order["version"],

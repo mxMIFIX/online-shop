@@ -1,0 +1,95 @@
+[
+  {
+    "shipping": "shipped",
+    "stage": "publisher_before_send",
+    "id": "b34d8d1e-18d7-43be-ac67-60f1537f2901",
+    "trace": "2b9e9d0c69884c14bd64074f9d74bf0d",
+    "state": "succeeded",
+    "effects": 1,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "charging",
+      "published",
+      "committed",
+      "publisher_before_send",
+      "published"
+    ],
+    "faultHits": [
+      {
+        "stage": "publisher_before_send",
+        "event_id": "defe66e2-d382-46ae-a8b7-78ea770b8139",
+        "type": "payment.succeeded",
+        "trace_id": "2b9e9d0c69884c14bd64074f9d74bf0d",
+        "order_id": "66c6c702-654c-485e-9e21-e5025a491a82",
+        "version": 3,
+        "operation_id": "b34d8d1e-18d7-43be-ac67-60f1537f2901",
+        "event": "fault.hit",
+        "place": "publisher_before_send"
+      }
+    ],
+    "requested_id": "2452292d-0d8f-436f-8160-fb2f87d0c59b",
+    "outcome": "payment.succeeded",
+    "outcome_id": "defe66e2-d382-46ae-a8b7-78ea770b8139",
+    "outcome_published": true
+  },
+  {
+    "shipping": "shipped",
+    "stage": "after_external_before_commit",
+    "id": "ea208e25-f822-44bc-afd8-6731324864ca",
+    "trace": "3af28f20d49e47baa1db3605992c3df6",
+    "state": "succeeded",
+    "effects": 1,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "charging",
+      "published",
+      "published",
+      "after_external_before_commit",
+      "charging",
+      "committed"
+    ],
+    "faultHits": [
+      {
+        "stage": "after_external_before_commit",
+        "event_id": "cab1e70e-2ceb-4750-8789-deef58df2526",
+        "type": "payment.requested",
+        "trace_id": "3af28f20d49e47baa1db3605992c3df6",
+        "order_id": "b3ce9a96-ecba-4e39-8f09-67af8f341552",
+        "version": 2,
+        "operation_id": "ea208e25-f822-44bc-afd8-6731324864ca",
+        "event": "fault.hit",
+        "place": "after_external_before_commit"
+      }
+    ],
+    "requested_id": "cab1e70e-2ceb-4750-8789-deef58df2526",
+    "outcome": "payment.succeeded",
+    "outcome_id": "ff63aa66-65dd-46e4-bfa3-23eb9ff5f1fe",
+    "outcome_published": true
+  },
+  {
+    "shipping": "blocked",
+    "stage": "decline",
+    "id": "285255b3-a9a8-4e48-8537-d27d7a4ff730",
+    "trace": "6d26901ff86547c0b353b357d88d859d",
+    "state": "failed",
+    "effects": 0,
+    "notices": 1,
+    "handled": 1,
+    "published": 1,
+    "steps": [
+      "published",
+      "published",
+      "charging",
+      "committed"
+    ],
+    "faultHits": [],
+    "requested_id": "95017011-b7ef-4ce6-8ed7-7bd98c74a267",
+    "outcome": "payment.failed",
+    "outcome_id": "b427892b-a29d-496c-96e2-2bdb13d836bb",
+    "outcome_published": true
+  }
+]

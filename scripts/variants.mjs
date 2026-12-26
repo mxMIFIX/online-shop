@@ -11,6 +11,8 @@ const db = new Client({
 });
 const base = 'http://127.0.0.1:' + (process.env.NGINX_PORT || 3000);
 const pad = '00000000-0000-4000-8000-000000000105';
+const families = [101, 105, 201, 203, 205, 207, 210, 212].map(code =>
+    '00000000-0000-4000-8000-' + String(code).padStart(12, '0'));
 const options = [
     ['00000000-0000-4000-8000-000000000601', 'M', 'Блакитний', 49000, 18],
     ['00000000-0000-4000-8000-000000000602', 'L', 'Рожевий', 59000, 12],
@@ -64,7 +66,7 @@ async function configure(mode) {
         `, [pad]);
         assert.equal(parent.rowCount, 1, 'Missing Mouse Pad');
         if (mode === 'off') {
-            await db.query('UPDATE products SET variants_enabled=false WHERE id=$1', [pad]);
+            await db.query('UPDATE products SET variants_enabled=false WHERE id=ANY($1::uuid[])', [families]);
             return;
         }
         for (const [id, size, color, price, qty] of options) {
@@ -80,7 +82,7 @@ async function configure(mode) {
             `, [id, pad, size, color, price]);
             assert.equal(match.rowCount, 1, 'Unexpected SKU data ' + id);
         }
-        if (mode === 'on') await db.query('UPDATE products SET variants_enabled=true WHERE id=$1', [pad]);
+        if (mode === 'on') await db.query('UPDATE products SET variants_enabled=true WHERE id=ANY($1::uuid[])', [families]);
     });
 }
 

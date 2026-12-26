@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-26T01:00:28.782Z",
+  "product": "8b96da82-0708-4d07-99b5-0058411f5810",
+  "race": {
+    "buyers": 1000,
+    "initial": 100,
+    "created": 100,
+    "conflicts": 900,
+    "unexpected": 0,
+    "app-a": 500,
+    "app-b": 500,
+    "remaining": 0,
+    "orders": 100,
+    "reserved": 100,
+    "durationMs": 1871
+  },
+  "replay": {
+    "missing": 400,
+    "first": 201,
+    "repeated": 201,
+    "changed": 422,
+    "separateUsers": true,
+    "sameBody": true,
+    "sameLocation": true
+  },
+  "busy": {
+    "concurrent": 409,
+    "afterCommit": 201,
+    "sameOrder": true
+  },
+  "fault": {
+    "place": "after_commit_before_response",
+    "retryServer": "app-b",
+    "order": "4b9f5d3a-7b78-4627-80ff-eb7b12401143",
+    "replayed": true,
+    "stockBefore": 97,
+    "stockAfter": 96,
+    "recovered": true
+  },
+  "passed": true
+}

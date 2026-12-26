@@ -1,0 +1,297 @@
+{
+  "data": {
+    "dataset": "small",
+    "seed": 13004,
+    "rows": 240,
+    "hot_product": "00000000-0000-0000-0000-000000000001",
+    "hot_share": 0.5,
+    "files": {
+      "history.parquet": 7169,
+      "products.parquet": 10306
+    },
+    "bytes": 17475,
+    "pyarrow": "18.1.0"
+  },
+  "rows": [
+    {
+      "category": "accessories",
+      "week": "2026-11-02",
+      "orders": 2,
+      "units": 2,
+      "revenue_minor": 130100
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-09",
+      "orders": 3,
+      "units": 6,
+      "revenue_minor": 325200
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-16",
+      "orders": 4,
+      "units": 7,
+      "revenue_minor": 492900
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-23",
+      "orders": 4,
+      "units": 5,
+      "revenue_minor": 276300
+    },
+    {
+      "category": "accessories",
+      "week": "2026-11-30",
+      "orders": 2,
+      "units": 3,
+      "revenue_minor": 183200
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-07",
+      "orders": 4,
+      "units": 9,
+      "revenue_minor": 621300
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-14",
+      "orders": 2,
+      "units": 3,
+      "revenue_minor": 233300
+    },
+    {
+      "category": "accessories",
+      "week": "2026-12-21",
+      "orders": 1,
+      "units": 1,
+      "revenue_minor": 56100
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-02",
+      "orders": 8,
+      "units": 17,
+      "revenue_minor": 5475400
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-09",
+      "orders": 9,
+      "units": 19,
+      "revenue_minor": 6123400
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-16",
+      "orders": 3,
+      "units": 5,
+      "revenue_minor": 1600000
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-23",
+      "orders": 87,
+      "units": 132,
+      "revenue_minor": 42303200
+    },
+    {
+      "category": "audio",
+      "week": "2026-11-30",
+      "orders": 9,
+      "units": 17,
+      "revenue_minor": 5529900
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-07",
+      "orders": 4,
+      "units": 6,
+      "revenue_minor": 1926600
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-14",
+      "orders": 6,
+      "units": 10,
+      "revenue_minor": 3292100
+    },
+    {
+      "category": "audio",
+      "week": "2026-12-21",
+      "orders": 6,
+      "units": 10,
+      "revenue_minor": 3396000
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-02",
+      "orders": 3,
+      "units": 3,
+      "revenue_minor": 757200
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-09",
+      "orders": 8,
+      "units": 11,
+      "revenue_minor": 2996400
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-16",
+      "orders": 4,
+      "units": 9,
+      "revenue_minor": 2473700
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-23",
+      "orders": 3,
+      "units": 4,
+      "revenue_minor": 1121700
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-11-30",
+      "orders": 9,
+      "units": 15,
+      "revenue_minor": 4052600
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-07",
+      "orders": 2,
+      "units": 4,
+      "revenue_minor": 1119600
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-14",
+      "orders": 4,
+      "units": 6,
+      "revenue_minor": 1595300
+    },
+    {
+      "category": "keyboards",
+      "week": "2026-12-21",
+      "orders": 4,
+      "units": 4,
+      "revenue_minor": 1102200
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-02",
+      "orders": 4,
+      "units": 8,
+      "revenue_minor": 1107200
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-09",
+      "orders": 2,
+      "units": 5,
+      "revenue_minor": 670500
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-16",
+      "orders": 1,
+      "units": 3,
+      "revenue_minor": 423900
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-23",
+      "orders": 1,
+      "units": 1,
+      "revenue_minor": 129100
+    },
+    {
+      "category": "mice",
+      "week": "2026-11-30",
+      "orders": 4,
+      "units": 4,
+      "revenue_minor": 582400
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-07",
+      "orders": 2,
+      "units": 2,
+      "revenue_minor": 282700
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-14",
+      "orders": 1,
+      "units": 1,
+      "revenue_minor": 125100
+    },
+    {
+      "category": "mice",
+      "week": "2026-12-21",
+      "orders": 8,
+      "units": 17,
+      "revenue_minor": 2264600
+    },
+    {
+      "category": "video",
+      "week": "2026-11-02",
+      "orders": 3,
+      "units": 5,
+      "revenue_minor": 1011100
+    },
+    {
+      "category": "video",
+      "week": "2026-11-09",
+      "orders": 1,
+      "units": 1,
+      "revenue_minor": 198800
+    },
+    {
+      "category": "video",
+      "week": "2026-11-16",
+      "orders": 3,
+      "units": 4,
+      "revenue_minor": 853400
+    },
+    {
+      "category": "video",
+      "week": "2026-11-23",
+      "orders": 5,
+      "units": 7,
+      "revenue_minor": 1356900
+    },
+    {
+      "category": "video",
+      "week": "2026-11-30",
+      "orders": 1,
+      "units": 1,
+      "revenue_minor": 184600
+    },
+    {
+      "category": "video",
+      "week": "2026-12-07",
+      "orders": 4,
+      "units": 8,
+      "revenue_minor": 1670200
+    },
+    {
+      "category": "video",
+      "week": "2026-12-14",
+      "orders": 6,
+      "units": 6,
+      "revenue_minor": 1229500
+    },
+    {
+      "category": "video",
+      "week": "2026-12-21",
+      "orders": 3,
+      "units": 4,
+      "revenue_minor": 829900
+    }
+  ]
+}

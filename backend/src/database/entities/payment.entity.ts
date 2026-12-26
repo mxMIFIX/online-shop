@@ -40,7 +40,8 @@ export class NotificationRecord {
     @Column('timestamptz', { nullable: true }) published_at!: Date | null;
     @PrimaryGeneratedColumn('uuid') id!: string;
     @Column('uuid') user_id!: string;
-    @Column('uuid', {unique: true}) operation_id!: string;
+    @Column('uuid', {unique: true, nullable: true}) operation_id!: string | null;
+    @Column('uuid', {unique: true, nullable: true}) shipped_order_id!: string | null;
     @Column('text') message!: string;
     @Column('timestamptz', {default: () => 'now()'}) created_at!: Date;
 }

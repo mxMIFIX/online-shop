@@ -40,6 +40,7 @@ async function testRetries() {
         UnknownOrderResultError,
     } = await import('../frontend/src/api/orders.ts');
 
+    const { acceptSession } = await import('../frontend/src/api/client.ts');
     hook.deregister();
 
     const store = new Map();
@@ -70,6 +71,11 @@ async function testRetries() {
     };
 
     const user = crypto.randomUUID();
+    const payload = Buffer.from(JSON.stringify({ jti: crypto.randomUUID() })).toString('base64url');
+    acceptSession({
+        access_token: 'test.' + payload + '.test', user: { id: user },
+        expires_at: new Date(Date.now() + 600000).toISOString(),
+    });
     const calls = [];
 
     const success = () => Response.json(
@@ -81,7 +87,7 @@ async function testRetries() {
 
     globalThis.fetch = async (_, options) => {
         calls.push({
-            key: options.headers['Idempotency-Key'],
+            key: new Headers(options.headers).get('Idempotency-Key'),
             body: options.body,
             at: performance.now(),
         });
@@ -238,7 +244,7 @@ function checkAll() {
             'up',
             '-d',
             '--build',
-            '--wait',
+            '--wait', 'app-a', 'app-b',
         );
 
         compose('on', 'restart', 'nginx');
@@ -257,7 +263,7 @@ function checkAll() {
             );
         }
     } finally {
-        compose('off', 'up', '-d', '--wait');
+        compose('off', 'up', '-d', '--wait', 'app-a', 'app-b');
         compose('off', 'restart', 'nginx');
     }
 

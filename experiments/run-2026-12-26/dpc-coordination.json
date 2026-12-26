@@ -1,0 +1,295 @@
+{
+  "started": "2026-12-26T01:10:20.032Z",
+  "ttl": 5,
+  "cases": [
+    {
+      "mode": "stop",
+      "scope": "test-b04b095f365847638e2702d94ee3d384",
+      "fixture": "9b1c6716-ca08-4c11-a75c-b6ca488cf4e6",
+      "transition_ms": 5009,
+      "history": [
+        {
+          "id": "124",
+          "scope": "test-b04b095f365847638e2702d94ee3d384",
+          "action": "register",
+          "owner": "coordinator-a",
+          "generation": "15",
+          "current_generation": "15",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "2",
+          "created_at": "2026-12-26T01:10:21.102Z"
+        },
+        {
+          "id": "125",
+          "scope": "test-b04b095f365847638e2702d94ee3d384",
+          "action": "register",
+          "owner": "coordinator-b",
+          "generation": "17",
+          "current_generation": "17",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "3",
+          "created_at": "2026-12-26T01:10:35.048Z"
+        },
+        {
+          "id": "126",
+          "scope": "test-b04b095f365847638e2702d94ee3d384",
+          "action": "include",
+          "owner": "coordinator-b",
+          "generation": "17",
+          "current_generation": "17",
+          "order_id": "9b1c6716-ca08-4c11-a75c-b6ca488cf4e6",
+          "wave_id": "c9cf3370-5801-4156-86b6-a3d7a4362044",
+          "accepted": true,
+          "reason": "included",
+          "sent": "5",
+          "clock": "6",
+          "created_at": "2026-12-26T01:10:35.052Z"
+        }
+      ],
+      "checks": {
+        "stale": 0,
+        "duplicates": 0
+      },
+      "serverCheck": {
+        "scope": "test-b04b095f365847638e2702d94ee3d384",
+        "ok": true,
+        "records": 3,
+        "violations": 0
+      },
+      "items": [
+        {
+          "scope": "test-b04b095f365847638e2702d94ee3d384",
+          "wave_id": "c9cf3370-5801-4156-86b6-a3d7a4362044",
+          "order_id": "9b1c6716-ca08-4c11-a75c-b6ca488cf4e6",
+          "generation": "17"
+        }
+      ],
+      "logs": {
+        "test-b04b095f365847638e2702d94ee3d384-a": "{\"event\": \"register.send\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-a\", \"clock\": 1, \"generation\": 15, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-a\", \"clock\": 3, \"generation\": 15, \"history_id\": 124, \"resource_clock\": 2, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"wave.prepared\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-a\", \"clock\": 4, \"generation\": 15, \"wave_id\": \"6d76c702-fa05-4d16-843b-3f10e9314f0f\"}",
+        "test-b04b095f365847638e2702d94ee3d384-b": "{\"event\": \"register.send\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-b\", \"clock\": 1, \"generation\": 17, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-b\", \"clock\": 4, \"generation\": 17, \"history_id\": 125, \"resource_clock\": 3, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"include.send\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-b\", \"clock\": 5, \"generation\": 17, \"order_id\": \"9b1c6716-ca08-4c11-a75c-b6ca488cf4e6\"}\n{\"event\": \"resource.reply\", \"scope\": \"test-b04b095f365847638e2702d94ee3d384\", \"owner\": \"coordinator-b\", \"clock\": 7, \"generation\": 17, \"history_id\": 126, \"resource_clock\": 6, \"reason\": \"included\", \"accepted\": true}"
+      }
+    },
+    {
+      "mode": "protected",
+      "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+      "fixture": "8021d4bb-bc95-4540-827d-3efe6db5dc83",
+      "transition_ms": 4740,
+      "pause_ms": 6080,
+      "history": [
+        {
+          "id": "127",
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "action": "register",
+          "owner": "coordinator-a",
+          "generation": "18",
+          "current_generation": "18",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "2",
+          "created_at": "2026-12-26T01:10:36.432Z"
+        },
+        {
+          "id": "128",
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "action": "register",
+          "owner": "coordinator-b",
+          "generation": "21",
+          "current_generation": "21",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "3",
+          "created_at": "2026-12-26T01:10:48.039Z"
+        },
+        {
+          "id": "129",
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "action": "include",
+          "owner": "coordinator-b",
+          "generation": "21",
+          "current_generation": "21",
+          "order_id": "8021d4bb-bc95-4540-827d-3efe6db5dc83",
+          "wave_id": "a5aca492-225f-4a74-86d7-48594f46d0cb",
+          "accepted": true,
+          "reason": "included",
+          "sent": "5",
+          "clock": "6",
+          "created_at": "2026-12-26T01:10:48.042Z"
+        },
+        {
+          "id": "130",
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "action": "include",
+          "owner": "coordinator-a",
+          "generation": "18",
+          "current_generation": "21",
+          "order_id": "8021d4bb-bc95-4540-827d-3efe6db5dc83",
+          "wave_id": "e9042ebf-c5b0-4bef-98b8-ae23193fed49",
+          "accepted": false,
+          "reason": "stale",
+          "sent": "5",
+          "clock": "7",
+          "created_at": "2026-12-26T01:10:49.412Z"
+        },
+        {
+          "id": "131",
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "action": "include",
+          "owner": "coordinator-b",
+          "generation": "22",
+          "current_generation": "21",
+          "order_id": "8021d4bb-bc95-4540-827d-3efe6db5dc83",
+          "wave_id": "67fd5595-0d58-4fc8-89e1-12fddb2e1f31",
+          "accepted": false,
+          "reason": "unregistered",
+          "sent": "1",
+          "clock": "8",
+          "created_at": "2026-12-26T01:10:49.436Z"
+        }
+      ],
+      "checks": {
+        "stale": 0,
+        "duplicates": 0
+      },
+      "serverCheck": {
+        "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+        "ok": true,
+        "records": 5,
+        "violations": 0
+      },
+      "items": [
+        {
+          "scope": "test-b14f532870044420b52aa896a6ca9f9b",
+          "wave_id": "a5aca492-225f-4a74-86d7-48594f46d0cb",
+          "order_id": "8021d4bb-bc95-4540-827d-3efe6db5dc83",
+          "generation": "21"
+        }
+      ],
+      "logs": {
+        "test-b14f532870044420b52aa896a6ca9f9b-a": "{\"event\": \"register.send\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 1, \"generation\": 18, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 3, \"generation\": 18, \"history_id\": 127, \"resource_clock\": 2, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"wave.prepared\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 4, \"generation\": 18, \"wave_id\": \"e9042ebf-c5b0-4bef-98b8-ae23193fed49\"}\n{\"event\": \"include.send\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 5, \"generation\": 18, \"order_id\": \"8021d4bb-bc95-4540-827d-3efe6db5dc83\"}\n{\"event\": \"resource.reply\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 8, \"generation\": 18, \"history_id\": 130, \"resource_clock\": 7, \"reason\": \"stale\", \"accepted\": false}\n{\"event\": \"lease.lost\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-a\", \"clock\": 9, \"generation\": 18}",
+        "test-b14f532870044420b52aa896a6ca9f9b-b": "{\"event\": \"register.send\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-b\", \"clock\": 1, \"generation\": 21, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-b\", \"clock\": 4, \"generation\": 21, \"history_id\": 128, \"resource_clock\": 3, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"include.send\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-b\", \"clock\": 5, \"generation\": 21, \"order_id\": \"8021d4bb-bc95-4540-827d-3efe6db5dc83\"}\n{\"event\": \"resource.reply\", \"scope\": \"test-b14f532870044420b52aa896a6ca9f9b\", \"owner\": \"coordinator-b\", \"clock\": 7, \"generation\": 21, \"history_id\": 129, \"resource_clock\": 6, \"reason\": \"included\", \"accepted\": true}"
+      }
+    },
+    {
+      "mode": "unsafe",
+      "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+      "fixture": "b5f3255d-11dc-4a24-b987-a9fe45398090",
+      "transition_ms": 4763,
+      "pause_ms": 6066,
+      "history": [
+        {
+          "id": "132",
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "action": "register",
+          "owner": "coordinator-a",
+          "generation": "22",
+          "current_generation": "22",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "2",
+          "created_at": "2026-12-26T01:10:50.946Z"
+        },
+        {
+          "id": "133",
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "action": "register",
+          "owner": "coordinator-b",
+          "generation": "25",
+          "current_generation": "25",
+          "order_id": null,
+          "wave_id": null,
+          "accepted": true,
+          "reason": "registered",
+          "sent": "1",
+          "clock": "3",
+          "created_at": "2026-12-26T01:11:02.539Z"
+        },
+        {
+          "id": "134",
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "action": "include",
+          "owner": "coordinator-b",
+          "generation": "25",
+          "current_generation": "25",
+          "order_id": "b5f3255d-11dc-4a24-b987-a9fe45398090",
+          "wave_id": "6141e835-f149-4853-ae08-80bffedd18c0",
+          "accepted": true,
+          "reason": "included",
+          "sent": "5",
+          "clock": "6",
+          "created_at": "2026-12-26T01:11:02.543Z"
+        },
+        {
+          "id": "135",
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "action": "include",
+          "owner": "coordinator-a",
+          "generation": "22",
+          "current_generation": "25",
+          "order_id": "b5f3255d-11dc-4a24-b987-a9fe45398090",
+          "wave_id": "c03b0e95-d3f6-4c71-ac81-a2fe64d1f507",
+          "accepted": true,
+          "reason": "included",
+          "sent": "5",
+          "clock": "7",
+          "created_at": "2026-12-26T01:11:03.917Z"
+        }
+      ],
+      "checks": {
+        "stale": 1,
+        "duplicates": 1
+      },
+      "serverCheck": {
+        "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+        "ok": false,
+        "records": 4,
+        "violations": 1
+      },
+      "items": [
+        {
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "wave_id": "6141e835-f149-4853-ae08-80bffedd18c0",
+          "order_id": "b5f3255d-11dc-4a24-b987-a9fe45398090",
+          "generation": "25"
+        },
+        {
+          "scope": "test-5d4d512705d8453f903d5d76be5780b2",
+          "wave_id": "c03b0e95-d3f6-4c71-ac81-a2fe64d1f507",
+          "order_id": "b5f3255d-11dc-4a24-b987-a9fe45398090",
+          "generation": "22"
+        }
+      ],
+      "logs": {
+        "test-5d4d512705d8453f903d5d76be5780b2-a": "{\"event\": \"register.send\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 1, \"generation\": 22, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 3, \"generation\": 22, \"history_id\": 132, \"resource_clock\": 2, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"wave.prepared\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 4, \"generation\": 22, \"wave_id\": \"c03b0e95-d3f6-4c71-ac81-a2fe64d1f507\"}\n{\"event\": \"include.send\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 5, \"generation\": 22, \"order_id\": \"b5f3255d-11dc-4a24-b987-a9fe45398090\"}\n{\"event\": \"resource.reply\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 8, \"generation\": 22, \"history_id\": 135, \"resource_clock\": 7, \"reason\": \"included\", \"accepted\": true}\n{\"event\": \"lease.lost\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-a\", \"clock\": 9, \"generation\": 22}",
+        "test-5d4d512705d8453f903d5d76be5780b2-b": "{\"event\": \"register.send\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-b\", \"clock\": 1, \"generation\": 25, \"order_id\": null}\n{\"event\": \"resource.reply\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-b\", \"clock\": 4, \"generation\": 25, \"history_id\": 133, \"resource_clock\": 3, \"reason\": \"registered\", \"accepted\": true}\n{\"event\": \"include.send\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-b\", \"clock\": 5, \"generation\": 25, \"order_id\": \"b5f3255d-11dc-4a24-b987-a9fe45398090\"}\n{\"event\": \"resource.reply\", \"scope\": \"test-5d4d512705d8453f903d5d76be5780b2\", \"owner\": \"coordinator-b\", \"clock\": 7, \"generation\": 25, \"history_id\": 134, \"resource_clock\": 6, \"reason\": \"included\", \"accepted\": true}"
+      }
+    }
+  ],
+  "live": {
+    "scope": "live",
+    "owner": "coordinator-a",
+    "generation": "2",
+    "registered": true
+  },
+  "liveChecks": {
+    "stale": 0,
+    "duplicates": 0
+  },
+  "passed": true
+}

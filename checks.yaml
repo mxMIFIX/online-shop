@@ -5,7 +5,33 @@ web:
   items:
     - О1.5
     - О1.6
+    - О2.3
+    - О2.4
+    - О3.3
+    - О3.4
+    - О4.4
+    - О4.5
+    - О5.3
+    - О5.4
+    - О6.2
+    - О6.4
+    - Д1.1
+    - Д1.3
     - Д1.4
+    - Д2.4
+    - Д2.5
+    - Д3.1
+    - Д3.3
+    - Д4.1
+    - Д4.2
+    - Д4.3
+    - Д5.5
+    - Д5.7
+    - Д6.1
+    - Д6.2
+
+  heartbeat_s: 10
+  login: /v1/auth/login
 
   role_names:
     user: customer
@@ -20,6 +46,10 @@ web:
     app-a: app-a
     app-b: app-b
     postgres: postgres
+    publisher: publisher
+    worker: worker
+    gateway-a: gateway-a
+    gateway-b: gateway-b
 
   log_fields:
     time: timestamp
@@ -34,10 +64,50 @@ dpc:
 
   items:
     - О1.5
+    - О2.2
+    - О3.2
+    - О4.1
+    - О4.4
+    - О4.5
+    - О5.1
+    - О5.3
+    - О6.3
+    - Д1.2
     - Д1.4
+    - Д2.2
+    - Д2.5
+    - Д3.3
+    - Д3.4
+    - Д4.2
+    - Д4.3
+    - Д5.1
+    - Д6.2
+    - Д6.3
 
   services:
     api: api
+    spark-worker-1: spark-worker-1
+    spark-worker-2: spark-worker-2
+    stream: stream
+    coordinator-a: coordinator-a
+    coordinator-b: coordinator-b
+
+  compute:
+    tolerance: 1.0e-6
+    bench_n: 20000000
+    modes: {param: mode, values: [unsafe, locked, local]}
+  histogram: {field: bins}
+  reports:
+    wait_field: state
+    field: report.rows
+    keys: [category, week]
+    tolerance: 1.0e-9
+  panel:
+    field: rows
+    keys: [category, start, end]
+  coordinators: {coordinator-a: coordinator-a, coordinator-b: coordinator-b}
+  lease_ttl_s: 5
+  history: {check: /v1/history/check, ok_field: ok}
 
   load_s: 10
 
@@ -59,6 +129,60 @@ scenario:
     status: 200
 
   - name: dpc-stock
+    part: dpc
+    method: GET
+    path: /v1/stock/00000000-0000-4000-8000-000000000105
+    status: 200
+    expect:
+      product_id: '00000000-0000-4000-8000-000000000105'
+      invariant_ok: true
+  - name: reserve-web
+    part: web
+    user: reader
+    method: POST
+    path: /v1/orders
+    body:
+      items:
+        - product_id: '00000000-0000-4000-8000-000000000105'
+          qty: 1
+    idempotent: true
+    status: 201
+    save: reservation
+    expect:
+      status: held
+
+  - name: check-shared-stock
+    part: dpc
+    method: GET
+    path: /v1/stock/00000000-0000-4000-8000-000000000105
+    status: 200
+    expect:
+      product_id: '00000000-0000-4000-8000-000000000105'
+      invariant_ok: true
+
+  - name: cancel-reservation
+    part: web
+    user: reader
+    method: POST
+    path: "/v1/orders/{reservation}/cancel"
+    body: {}
+    status: 200
+    expect:
+      id: "{reservation}"
+      status: cancelled
+
+  - name: repeat-cancellation
+    part: web
+    user: reader
+    method: POST
+    path: "/v1/orders/{reservation}/cancel"
+    body: {}
+    status: 200
+    expect:
+      id: "{reservation}"
+      status: cancelled
+
+  - name: check-after-release
     part: dpc
     method: GET
     path: /v1/stock/00000000-0000-4000-8000-000000000105

@@ -139,6 +139,9 @@ async function scenario(mode) {
         }
         data.history = await history(scope);
         data.checks = verify(data.history, unsafe);
+        data.serverCheck = await get('history/check', scope);
+        assert.equal(data.serverCheck.ok, !unsafe);
+        assert(data.serverCheck.records >= data.history.length);
         data.items = (await db.query('SELECT * FROM shipment_items WHERE scope=$1', [scope])).rows;
         const accepted = data.history.filter(row => row.action === 'include' && row.accepted);
         assert.equal(data.items.length, unsafe ? 2 : 1);

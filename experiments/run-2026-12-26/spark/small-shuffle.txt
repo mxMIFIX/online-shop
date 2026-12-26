@@ -1,0 +1,15 @@
+*(6) HashAggregate(keys=[category#19, week#35], functions=[count(1), sum(qty#4L), sum(amount_minor#5L)], output=[category#19, week#35, orders#51L, units#53L, revenue_minor#55L])
++- Exchange hashpartitioning(category#19, week#35, 8), ENSURE_REQUIREMENTS, [plan_id=80]
+   +- *(5) HashAggregate(keys=[category#19, week#35], functions=[partial_count(1), partial_sum(qty#4L), partial_sum(amount_minor#5L)], output=[category#19, week#35, count#64L, sum#65L, sum#66L])
+      +- *(5) Project [qty#4L, amount_minor#5L, category#19, date_format(date_trunc(week, timestamp_millis(created#3L), Some(UTC)), yyyy-MM-dd, Some(UTC)) AS week#35]
+         +- *(5) SortMergeJoin [product_id#1], [product_id#18], Inner
+            :- *(2) Sort [product_id#1 ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(product_id#1, 8), ENSURE_REQUIREMENTS, [plan_id=62]
+            :     +- *(1) Filter isnotnull(product_id#1)
+            :        +- *(1) ColumnarToRow
+            :           +- FileScan parquet [product_id#1,created#3L,qty#4L,amount_minor#5L] Batched: true, DataFilters: [isnotnull(product_id#1)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/data/c13-v1-small/history.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:string,created:bigint,qty:bigint,amount_minor:bigint>
+            +- *(4) Sort [product_id#18 ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(product_id#18, 8), ENSURE_REQUIREMENTS, [plan_id=71]
+                  +- *(3) Filter isnotnull(product_id#18)
+                     +- *(3) ColumnarToRow
+                        +- FileScan parquet [product_id#18,category#19] Batched: true, DataFilters: [isnotnull(product_id#18)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/data/c13-v1-small/products.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:string,category:string>

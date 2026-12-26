@@ -119,3 +119,11 @@
     text-align: left;
 }
 .access-checks input { border: 1px solid var(--border); padding: 8px; border-radius: 8px; }
+
+.dispatch { margin: 36px 0 100px; }
+.dispatch .staff-top { gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.dispatch .stock-row { grid-template-columns: auto 1fr auto; }
+.dispatch p { margin: 12px 0; color: var(--text-secondary); }
+@media (max-width: 560px) {
+    .dispatch .stock-row { grid-template-columns: auto 1fr; }
+}

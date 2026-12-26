@@ -1,3 +1,5 @@
+import { loginCustomers } from './test-customers.mjs';
+let tokens;
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -62,7 +64,7 @@ async function http(
 ) {
 
     const headers = site
-        ? { 'X-User-Id': customer, ...(body ? { 'Idempotency-Key': randomUUID() } : {}) }
+        ? path === '/health' ? {} : { Authorization: tokens.get(customer), ...(body ? { 'Idempotency-Key': randomUUID() } : {}) }
         : { Authorization: 'Bearer ' + env.API_TOKEN };
 
     const response = await fetch(
@@ -527,7 +529,7 @@ async function shutdown() {
     }
 }
 
-// Test data
+
 
 async function prepare() {
 
@@ -659,7 +661,7 @@ async function webRace() {
 
             headers: {
                 'Content-Type': 'application/json',
-                'X-User-Id': customer,
+                Authorization: tokens.get(customer),
                 'Idempotency-Key': randomUUID(),
             },
 
@@ -759,6 +761,7 @@ try {
     await prepare();
 
     created = true;
+    tokens = await loginCustomers(db, [customer]);
 
     await race();
 

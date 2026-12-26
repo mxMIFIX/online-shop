@@ -1,9 +1,10 @@
 import {
-    Body, CanActivate, Controller, createParamDecorator, ExecutionContext, ForbiddenException,
+    Body, ConflictException, CanActivate, Controller, createParamDecorator, ExecutionContext, ForbiddenException,
     Get, Header, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe,
     Post, Query, Req, Res, SetMetadata, UnauthorizedException, UnprocessableEntityException,
 } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
+import { randomBytes } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import type { Request, Response } from 'express';
 import type { AccountDto, StaffProductDto } from '../../../shared/dto';
@@ -100,6 +101,51 @@ class AccessController {
 @SetMetadata('staffOnly', true)
 class StaffController {
     constructor(private readonly db: DataSource) {}
+
+    @Get('staff/dispatch')
+    @Header('Cache-Control', 'private, no-store')
+    dispatch() {
+        return this.db.query(`
+            SELECT id, total_minor::text, created_at FROM shop_orders
+            WHERE status='paid' ORDER BY created_at, id LIMIT 50
+        `);
+    }
+
+    @Post('staff/orders/:id/ship')
+    @HttpCode(200)
+    @Header('Cache-Control', 'no-store')
+    async ship(
+        @Param('id', new ParseUUIDPipe({ errorHttpStatusCode: 422 })) id: string,
+        @Body() body: unknown,
+        @Res({ passthrough: true }) res: Response,
+    ) {
+        if (body != null && (typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length)) {
+            throw new UnprocessableEntityException('This operation accepts no fields');
+        }
+        return this.db.transaction(async tx => {
+            const [order] = await tx.query(
+                'SELECT id, status, version, user_id FROM shop_orders WHERE id=$1 FOR UPDATE', [id],
+            );
+            if (!order) throw new NotFoundException('Order not found');
+            if (order.status === 'shipped') return { id, status: order.status, version: order.version };
+            if (order.status !== 'paid') throw new ConflictException('Payment required');
+            const [updated] = await tx.query(`
+                WITH changed AS (
+                    UPDATE shop_orders SET status='shipped', version=version+1
+                    WHERE id=$1 AND status='paid' RETURNING id, status, version
+                ) SELECT * FROM changed
+            `, [id]);
+            const trace = res.locals.traceId || randomBytes(16).toString('hex');
+            await tx.query(`
+                INSERT INTO outbox_events(event_type,order_id,entity_version,traceparent)
+                VALUES ('order.shipped',$1,$2,$3)
+            `, [id, updated.version, '00-' + trace + '-' + randomBytes(8).toString('hex') + '-01']);
+            await tx.query(`
+                INSERT INTO notifications(user_id,shipped_order_id,message) VALUES ($1,$2,$3)
+            `, [order.user_id, id, 'Замовлення №' + id.slice(0, 8).toUpperCase() + ' відправлено']);
+            return updated;
+        });
+    }
 
     @Get('staff/products')
     @Header('Cache-Control', 'private, no-store')

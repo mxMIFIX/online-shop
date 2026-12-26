@@ -57,7 +57,7 @@ components:
         properties:
           specversion: { type: string, enum: ['1.0'] }
           id: { type: string, format: uuid }
-          type: { type: string, enum: [order.created, payment.requested, payment.succeeded, payment.failed] }
+          type: { type: string, enum: [order.created, order.shipped, payment.requested, payment.succeeded, payment.failed] }
           source: { type: string, enum: [/starstore/orders] }
           subject: { type: string, format: uuid }
           time: { type: string, format: date-time }

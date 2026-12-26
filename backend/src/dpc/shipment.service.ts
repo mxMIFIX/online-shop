@@ -40,6 +40,38 @@ export class ShipmentService {
         }
     }
 
+    async checkHistory(value?: unknown) {
+        const scope = this.scope(value);
+        const [row] = await this.db.query(`
+            WITH sequence AS (
+                SELECT h.*,
+                    lag(clock, 1, 0::bigint) OVER (ORDER BY id) AS previous_clock,
+                    max(generation) FILTER (WHERE action='register' AND accepted)
+                        OVER (ORDER BY id ROWS UNBOUNDED PRECEDING) AS registered,
+                    count(*) FILTER (WHERE action='include' AND accepted)
+                        OVER (PARTITION BY order_id ORDER BY id) AS copies
+                FROM shipment_history h WHERE scope=$1
+            ), checked AS (
+                SELECT s.*, lag(registered) OVER (ORDER BY id) AS previous_generation
+                FROM sequence s
+            )
+            SELECT count(c.id)::int AS records, count(c.id) FILTER (WHERE
+                c.clock <> greatest(c.previous_clock,c.sent)+1
+                OR c.current_generation <> coalesce(c.registered,0)
+                OR (c.action='register' AND c.accepted <> (c.generation>coalesce(c.previous_generation,0)))
+                OR (c.action='include' AND c.accepted AND
+                    (c.copies>1 OR c.generation IS DISTINCT FROM c.registered OR NOT EXISTS (
+                        SELECT 1 FROM shipment_history r WHERE r.scope=c.scope AND r.action='register'
+                        AND r.accepted AND r.generation=c.generation AND r.owner=c.owner AND r.id<c.id
+                    )))
+            )::int AS violations
+            FROM shipment_roles t LEFT JOIN checked c ON c.scope=t.scope
+            WHERE t.scope=$1 GROUP BY t.scope
+        `, [scope]);
+        if (!row) throw new HttpException('Unknown shipment scope', 404);
+        return { scope, ok: row.violations === 0, records: row.records, violations: row.violations };
+    }
+
     async history(value?: unknown, cursor?: unknown) {
         const scope = this.scope(value);
         const after = cursor === undefined ? '0' : cursor;

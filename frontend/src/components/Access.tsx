@@ -16,6 +16,63 @@ function Brand() {
     </div>;
 }
 
+type DispatchItem = { id: string; total_minor: string; created_at: string };
+
+function Dispatch() {
+    const [orders, setOrders] = useState<DispatchItem[] | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState('');
+    const [refresh, setRefresh] = useState(0);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        apiRequest<DispatchItem[]>('/v1/staff/dispatch', { signal: controller.signal })
+            .then(rows => {
+                if (!controller.signal.aborted) setOrders(rows);
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setMessage('Не вдалося отримати замовлення.');
+            });
+        return () => controller.abort();
+    }, [refresh]);
+
+    async function send(id: string) {
+        if (busy || !window.confirm('Підтвердити відправлення замовлення ' + id + '?')) return;
+        setBusy(true);
+        try {
+            await apiRequest<void>('/v1/staff/orders/' + id + '/ship', { method: 'POST' });
+            setOrders(list => list?.filter(order => order.id !== id) ?? null);
+            setMessage('Відправлення підтверджено.');
+        } catch {
+            setMessage('Перевірте стан замовлення перед повторною спробою.');
+        } finally {
+            setRefresh(value => value + 1);
+            setBusy(false);
+        }
+    }
+
+    return <section className="dispatch" aria-label="Відправлення">
+        <div className="staff-top">
+            <h2>До відправлення</h2>
+            <button className="access-link" disabled={busy} onClick={() => {
+                setMessage('');
+                setRefresh(value => value + 1);
+            }}>Оновити</button>
+        </div>
+        {message && <p role="status">{message}</p>}
+        {orders?.length === 0 && <p>Немає оплачених замовлень до відправлення.</p>}
+        {orders && orders.length > 0 && <div className="stock-list">{orders.map(order =>
+            <div className="stock-row" key={order.id}>
+                <strong>№{order.id.slice(0, 8).toUpperCase()}</strong>
+                <div>{(Number(order.total_minor) / 100).toLocaleString('uk-UA')} грн
+                    <small>{new Date(order.created_at).toLocaleString('uk-UA')}</small>
+                </div>
+                <button disabled={busy} onClick={() => void send(order.id)}>Відправити</button>
+            </div>
+        )}</div>}
+    </section>;
+}
+
 function Staff({ logout }: { logout: () => void }) {
     const [items, setItems] = useState<StaffProductDto[]>([]);
     const [pending, setPending] = useState('');
@@ -74,6 +131,7 @@ function Staff({ logout }: { logout: () => void }) {
                 </button>
             </div>)}
         </div>
+        <Dispatch />
     </main>;
 }
 

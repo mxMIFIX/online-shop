@@ -1,3 +1,4 @@
+import { label } from '../utils/catalog';
 import {
     ShoppingBag,
     Star,
@@ -124,7 +125,7 @@ export default function Cart({
                                     <div className="cart-item-header">
 
                                         <h3>
-                                            {item.product.title}
+                                            {label(item.product.id, item.product.title)}
                                         </h3>
 
                                         <button
@@ -135,7 +136,7 @@ export default function Cart({
                                                     item.product.id,
                                                 )
                                             }
-                                            aria-label={`Видалити ${item.product.title}`}
+                                            aria-label={`Видалити ${label(item.product.id, item.product.title)}`}
                                         >
                                             <X size={17} />
                                         </button>

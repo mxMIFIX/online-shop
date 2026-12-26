@@ -1,3 +1,5 @@
+import { loginCustomers } from './test-customers.mjs';
+let tokens;
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -28,7 +30,7 @@ const report = { date: new Date().toISOString(), product };
 const payload = (qty = 1) => ({ items: [{ product_id: product, qty }] });
 
 async function post(base, user, key, body = payload(), timeout = 60000) {
-    const headers = { 'Content-Type': 'application/json', 'X-User-Id': user };
+    const headers = { 'Content-Type': 'application/json', Authorization: tokens.get(user) };
     if (key) headers['Idempotency-Key'] = key;
     const r = await fetch(base + '/v1/orders', {
         method: 'POST', headers, body: JSON.stringify(body),
@@ -221,6 +223,7 @@ try {
     await db.query('SELECT response_body FROM idempotency_keys LIMIT 0');
     await setup();
     ready = true;
+    tokens = await loginCustomers(db, users);
     await race();
     await db.query('UPDATE stock SET qty=100 WHERE product_id=$1', [product]);
     await db.query('DELETE FROM shop_orders WHERE user_id=ANY($1::uuid[])', [users]);

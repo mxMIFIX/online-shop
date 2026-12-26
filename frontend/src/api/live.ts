@@ -2,7 +2,7 @@ import { API_URL, apiRequest, forgetSession } from './client';
 
 export type Notice = {
     id: string;
-    operation_id: string;
+    operation_id: string | null;
     message: string;
     created_at: string;
     position: number;

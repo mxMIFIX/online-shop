@@ -1,3 +1,4 @@
+import { label } from '../utils/catalog';
 import { useEffect, useRef, useState } from 'react';
 import type { components } from '../../../shared/api';
 import { ApiError, apiRequest, orderHeaders } from '../api/client';
@@ -299,7 +300,7 @@ export default function OrderCard({ order, userId, onUpdate }: OrderCardProps) {
                             <div className="order-product-info">
 
                                 <strong>
-                                    {item.title}
+                                    {label(item.product_id, item.title)}
                                 </strong>
 
                                 <span>

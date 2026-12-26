@@ -1,0 +1,62 @@
+[
+  {
+    "name": "small-shuffle",
+    "elapsed_ms": 4856.81,
+    "groups": 40,
+    "stage": 4,
+    "max_read": 197,
+    "median_read": 77,
+    "max_ms": 445,
+    "median_ms": 58,
+    "lost": 0,
+    "matches": true
+  },
+  {
+    "name": "large-shuffle",
+    "elapsed_ms": 4609.64,
+    "groups": 40,
+    "stage": 4,
+    "max_read": 112292,
+    "median_read": 12575.5,
+    "max_ms": 833,
+    "median_ms": 196,
+    "lost": 0,
+    "matches": true
+  },
+  {
+    "name": "large-salt",
+    "elapsed_ms": 6260.65,
+    "groups": 40,
+    "stage": 4,
+    "max_read": 45503,
+    "median_read": 21707,
+    "max_ms": 1235,
+    "median_ms": 216.5,
+    "lost": 0,
+    "matches": true
+  },
+  {
+    "name": "large-broadcast",
+    "elapsed_ms": 3926.76,
+    "groups": 40,
+    "stage": 4,
+    "max_read": 32,
+    "median_read": 20,
+    "max_ms": 242,
+    "median_ms": 84.5,
+    "lost": 0,
+    "matches": true
+  },
+  {
+    "name": "large-recovery",
+    "elapsed_ms": 7013.44,
+    "groups": 40,
+    "stage": 4,
+    "max_read": 112292,
+    "median_read": 12575.5,
+    "max_ms": 717,
+    "median_ms": 86.5,
+    "lost": 1,
+    "matches": true
+  }
+]

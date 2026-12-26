@@ -90,6 +90,12 @@ class OrdersApi {
         return this.shipping.coordinator(scope);
     }
 
+    @Get('history/check')
+    @Header('Cache-Control', 'no-store')
+    checkHistory(@Query('scope') scope?: string) {
+        return this.shipping.checkHistory(scope);
+    }
+
     @Get('history')
     @Header('Cache-Control', 'no-store')
     history(@Query('scope') scope?: string, @Query('after') after?: string) {

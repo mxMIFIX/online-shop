@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 
@@ -48,16 +50,58 @@ for (const invalid of [{n: 0}, {workers: 3}, {b: 0}, {method: 'other'}, {order: 
     await call('compute', {...base, ...invalid}, 422);
 }
 const daily = [];
-const histogram = [];
-for (const workers of counts) {
-    daily.push(await compute({workers}));
-    const h = await call('histogram?workers=' + workers);
-    assert.equal(h.workers, workers);
-    assert.deepEqual(h.bins, h.sequential);
-    assert.equal(Object.values(h.bins).reduce((a, b) => a + b, 0), h.orders);
-    assert(h.matches && h.orders > 0, 'Create at least one Web order first');
-    histogram.push(h);
+for (const workers of counts) daily.push(await compute({workers}));
+
+async function checkHistogram() {
+    const { Client } = createRequire(new URL('../backend/package.json', import.meta.url))('pg');
+    const db = new Client({
+        host: '127.0.0.1', port: 5433, database: process.env.POSTGRES_DB,
+        user: process.env.POSTGRES_USER, password: process.env.POSTGRES_PASSWORD,
+    });
+    const user = randomUUID();
+    const products = counts.map(() => randomUUID());
+    const results = [];
+    const baseline = await call('histogram?workers=1');
+    await db.connect();
+    try {
+        await db.query('BEGIN');
+        await db.query("INSERT INTO users(id,email,role) VALUES ($1,$2,'customer')", [user, user + '@example.test']);
+        for (let size = 1; size <= products.length; size++) {
+            const id = randomUUID();
+            await db.query('INSERT INTO products(id,title,price_minor,on_sale) VALUES ($1,$2,100,false)',
+                [products[size - 1], 'Histogram ' + id]);
+            await db.query(`INSERT INTO shop_orders(id,user_id,total_minor,status,version,expires_at)
+                VALUES ($1,$2,$3,'cancelled',1,now()+interval '15 minutes')`, [id, user, size * 100]);
+            await db.query(`INSERT INTO order_lines(order_id,product_id,qty,unit_price_minor)
+                SELECT $1,p,1,100 FROM unnest($2::uuid[]) AS ids(p)`, [id, products.slice(0, size)]);
+        }
+        await db.query('COMMIT');
+        try {
+            const expected = {...baseline.bins};
+            for (const size of [1, 2, 3]) expected[size] = (expected[size] ?? 0) + 1;
+            for (const workers of counts) {
+                const h = await call('histogram?workers=' + workers);
+                assert.equal(h.workers, workers);
+                assert(h.matches);
+                assert.deepEqual(h.bins, h.sequential);
+                assert.deepEqual(h.bins, expected, 'Run without concurrent Web purchases');
+                assert.equal(h.orders, baseline.orders + 3);
+                assert.equal(Object.values(h.bins).reduce((a, b) => a + b, 0), h.orders);
+                results.push({...h, baseline: baseline.bins});
+            }
+            return results;
+        } finally {
+            await db.query('BEGIN');
+            await db.query('DELETE FROM shop_orders WHERE user_id=$1', [user]);
+            await db.query('DELETE FROM users WHERE id=$1', [user]);
+            await db.query('DELETE FROM products WHERE id=ANY($1::uuid[])', [products]);
+            await db.query('COMMIT');
+        }
+    } finally {
+        await db.end();
+    }
 }
+const histogram = await checkHistogram();
 await compute({a: 2, b: 15, n: 101, workers: 4, order: 'reverse'});
 const coarse = await compute({b: 12, n: 64, workers: 4});
 const fine = await compute({b: 12, n: 128, workers: 4});

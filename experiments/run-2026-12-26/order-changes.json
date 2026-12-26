@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-26T01:01:35.709Z",
+  "address": {
+    "missing": 428,
+    "concurrent": [
+      200,
+      412
+    ],
+    "stale": 412,
+    "before": 1,
+    "after": 2,
+    "ownerOnly": true
+  },
+  "cancellation": {
+    "simultaneous": 12,
+    "additionalRetry": 1,
+    "before": [
+      8,
+      7
+    ],
+    "after": [
+      10,
+      10
+    ],
+    "version": 3,
+    "status": "cancelled"
+  },
+  "passed": true
+}

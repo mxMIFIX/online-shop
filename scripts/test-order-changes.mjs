@@ -1,3 +1,5 @@
+import { loginCustomers } from './test-customers.mjs';
+let tokens;
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -16,7 +18,7 @@ const products = [randomUUID(), randomUUID()];
 const report = { date: new Date().toISOString() };
 
 async function request(port, method, path, options = {}) {
-    const headers = { 'X-User-Id': options.user ?? users[0] };
+    const headers = { Authorization: tokens.get(options.user ?? users[0]) };
     if (options.key) headers['Idempotency-Key'] = options.key;
     if (options.tag) headers['If-Match'] = options.tag;
     if (options.body) headers['Content-Type'] = 'application/json';
@@ -141,6 +143,7 @@ await db.connect();
 try {
     await setup();
     try {
+        tokens = await loginCustomers(db, users);
         await run();
     } finally {
         await cleanup();

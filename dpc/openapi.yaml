@@ -30,6 +30,30 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /v1/history/check:
+    get:
+      operationId: checkShipmentHistory
+      summary: Перевірити покоління власника, логічний час та повторні включення
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, pattern: '^(live|test-[0-9a-f]{32})$', default: live }
+      responses:
+        '200':
+          description: Перевірка всіх записів вибраної історії
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scope, ok, records, violations]
+                properties:
+                  scope: { type: string }
+                  ok: { type: boolean }
+                  records: { type: integer }
+                  violations: { type: integer }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
   /v1/history:
     get:
       operationId: getShipmentHistory
@@ -278,14 +302,14 @@ paths:
               normal:
                 summary: Звичайне замовлення
                 value:
-                  order_id: '11111111-1111-4111-8111-111111111111'
+                  order_id: '{uuid}'
                   product_id: '00000000-0000-4000-8000-000000000105'
                   qty: 1
 
               antifraud:
                 summary: Перевищення ліміту антифроду
                 value:
-                  order_id: '11111111-1111-4111-8111-111111111111'
+                  order_id: '{uuid}'
                   product_id: '00000000-0000-4000-8000-000000000105'
                   qty: 51
 

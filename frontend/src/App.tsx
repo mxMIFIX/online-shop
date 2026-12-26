@@ -4,9 +4,10 @@ import Access from './components/Access';
 import type { AccountDto } from '../../shared/dto';
 import {
     ArrowDownWideNarrow,
-    ChevronDown,
+    ChevronDown, Search, X,
 } from 'lucide-react';
 import type {Page} from './components/Header';
+import { groups, matches, model } from './utils/catalog';
 import {getProducts} from './api/products';
 import {createOrder, clearPendingOrder, UnknownOrderResultError} from './api/orders';
 import {ApiError} from './api/client';
@@ -23,6 +24,17 @@ import type {
     CreateOrderDto,
 } from '../../shared/dto';
 
+
+async function fetchCatalog() {
+    const products: ProductDto[] = [];
+    let cursor: string | undefined;
+    do {
+        const page = await getProducts(12, cursor);
+        products.push(...page.items);
+        cursor = page.next_cursor ?? undefined;
+    } while (cursor);
+    return products;
+}
 
 function App() {
     return <Access>{(user, logout) =>
@@ -42,8 +54,12 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
     const [cart, setCart] =
         useState<CartItem[]>([]);
 
-    const [nextCursor, setNextCursor] =
-        useState<string | null>(null);
+    const [selected, setSelected] = useState<Record<string, string>>({});
+    const [query, setQuery] = useState('');
+    const [group, setGroup] = useState(groups[0]);
+    const [orderBy, setOrderBy] = useState('recent');
+    const [onlyAvailable, setOnlyAvailable] = useState(false);
+    const [limit, setLimit] = useState(9);
 
     const [order, setOrder] =
         useState<OrderDto | null>(null);
@@ -77,13 +93,12 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
 
         let active = true;
 
-        getProducts()
+        fetchCatalog()
             .then(data => {
 
                 if (!active) return;
 
-                setProducts(data.items);
-                setNextCursor(data.next_cursor);
+                setProducts(data);
             })
             .catch(() => {
 
@@ -103,37 +118,6 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
         };
 
     }, []);
-
-    async function loadMore() {
-
-        if (!nextCursor || loading) return;
-
-        try {
-
-            setLoading(true);
-            setError('');
-
-            const data = await getProducts(
-                3,
-                nextCursor,
-            );
-
-            setProducts(previous => [
-                ...previous,
-                ...data.items,
-            ]);
-
-            setNextCursor(data.next_cursor);
-
-        } catch {
-
-            setError('Помилка завантаження товарів');
-
-        } finally {
-
-            setLoading(false);
-        }
-    }
 
     function addToCart(product: ProductDto) {
 
@@ -218,47 +202,20 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
     ): Promise<boolean> {
 
         try {
-            const updatedProducts: ProductDto[] = [];
-
-            const targetCount = Math.max(
-                products.length,
-                3,
-            );
-
-            let cursor: string | undefined;
-
-            do {
-                const remaining =
-                    targetCount - updatedProducts.length;
-
-                const result = await getProducts(
-                    Math.min(remaining, 50),
-                    cursor,
-                );
-
-                updatedProducts.push(...result.items);
-
-                cursor = result.next_cursor ?? undefined;
-
-            } while (
-                cursor &&
-                updatedProducts.length < targetCount
-                );
-
+            const updatedProducts = await fetchCatalog();
             setProducts(updatedProducts);
-
-            setNextCursor(cursor ?? null);
 
             if (syncCart) {
 
+                const inventory = new Map(updatedProducts.flatMap(p =>
+                    [p, ...(p.variants ?? [])].map(item => [item.id, item] as const),
+                ));
                 setCart(previous =>
                     previous.flatMap(item => {
 
-                        const product = updatedProducts
-                            .flatMap(p => [p, ...(p.variants ?? [])])
-                            .find(p => p.id === item.product.id);
+                        const product = inventory.get(item.product.id);
 
-                        if (!product) return [item];
+                        if (!product) return [];
 
                         if (product.stock <= 0) {
                             return [];
@@ -403,6 +360,30 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
         }
     }
 
+    function currentOption(product: ProductDto) {
+        const options = [product, ...(product.variants ?? [])];
+        const preferred = options.find(o => o.stock > 0 && model(o.id).shade === 4 &&
+            model(o.id).size === model(product.id).size);
+        return options.find(o => o.id === selected[product.id]) ??
+            preferred ?? options.find(o => o.stock > 0) ?? product;
+    }
+
+    const catalog = products.filter(product =>
+        matches(product, group, query) && (!onlyAvailable ||
+            product.stock > 0 || product.variants?.some(option => option.stock > 0)),
+    );
+    if (orderBy === 'asc') catalog.sort((a, b) => currentOption(a).price_minor - currentOption(b).price_minor);
+    if (orderBy === 'desc') catalog.sort((a, b) => currentOption(b).price_minor - currentOption(a).price_minor);
+    if (orderBy === 'title') catalog.sort((a, b) => a.title.localeCompare(b.title));
+    const quantities = new Map(cart.map(item => [item.product.id, item.qty] as const));
+
+    function resetFilters() {
+        setQuery('');
+        setGroup(groups[0]);
+        setOnlyAvailable(false);
+        setLimit(9);
+    }
+
     return (
         <>
             <Header
@@ -477,79 +458,63 @@ function Store({ user, logout }: { user: AccountDto; logout: () => void }) {
                             <section className="catalog">
 
                                 <div className="catalog-header">
-
                                     <div className="catalog-title-group">
-
-                                        <h1 className="page-title">
-                                            Каталог
-                                        </h1>
-
-                                        <span className="catalog-count">
-                Показано: {products.length}
-            </span>
-
+                                        <h1 className="page-title">Каталог</h1>
+                                        <span className="catalog-count" aria-live="polite">{catalog.length}</span>
                                     </div>
-
-                                    <div className="catalog-sort">
-
-                                        <ArrowDownWideNarrow
-                                            size={19}
-                                            strokeWidth={1.8}
-                                        />
-
-                                        Спочатку нові
-
-                                    </div>
-
+                                    <label className="catalog-sort">
+                                        <ArrowDownWideNarrow size={18} aria-hidden="true" />
+                                        <select aria-label="Сортування" value={orderBy}
+                                            onChange={event => setOrderBy(event.target.value)}>
+                                            <option value="recent">Спочатку нові</option>
+                                            <option value="asc">Від дешевих</option>
+                                            <option value="desc">Від дорогих</option>
+                                            <option value="title">За назвою</option>
+                                        </select>
+                                    </label>
                                 </div>
-
+                                <div className="catalog-tools">
+                                    <div className="catalog-search">
+                                        <Search size={19} aria-hidden="true" />
+                                        <input value={query} placeholder="Пошук товарів" aria-label="Пошук товарів"
+                                            onChange={event => { setQuery(event.target.value); setLimit(9); }} />
+                                        {query && <button aria-label="Очистити пошук"
+                                            onClick={() => { setQuery(''); setLimit(9); }}><X size={17} /></button>}
+                                    </div>
+                                    <label className="availability">
+                                        <input type="checkbox" checked={onlyAvailable}
+                                            onChange={event => { setOnlyAvailable(event.target.checked); setLimit(9); }} />
+                                        В наявності
+                                    </label>
+                                </div>
+                                <div className="catalog-groups" role="group" aria-label="Категорії">
+                                    {groups.map(name => <button key={name} aria-pressed={group === name}
+                                        onClick={() => { setGroup(name); setLimit(9); }}>{name}</button>)}
+                                </div>
                                 <div className="products">
-
-                                    {products.map(product => (
-
-                                        <ProductCard
-                                            key={product.id}
-                                            product={product}
-                                            onAdd={addToCart}
-                                            disabled={checkoutLoading}
-                                        />
-
-                                    ))}
-
+                                    {catalog.slice(0, limit).map(product => {
+                                        const current = currentOption(product);
+                                        return <ProductCard key={product.id} product={product}
+                                            selected={current.id}
+                                            quantity={quantities.get(current.id) ?? 0}
+                                            onSelect={id => setSelected(prev => ({ ...prev, [product.id]: id }))}
+                                            onAdd={addToCart} disabled={checkoutLoading || loading} />;
+                                    })}
                                 </div>
-
-                                {loading && (
-
-                                    <p className="catalog-loading">
-                                        Завантаження товарів...
-                                    </p>
-
+                                {loading && <p className="catalog-loading">Завантаження товарів…</p>}
+                                {!loading && !catalog.length && !error && (
+                                    <div className="catalog-empty">
+                                        <h3>{products.length ? 'Нічого не знайдено' : 'Товарів поки немає'}</h3>
+                                        {products.length > 0 && <button onClick={resetFilters}>Скинути фільтри</button>}
+                                    </div>
                                 )}
-
-                                {!loading && products.length === 0 && !error && (
-
-                                    <p className="catalog-loading">
-                                        Товарів поки немає
-                                    </p>
-
-                                )}
-
-                                {nextCursor && (
-
-                                    <button
-                                        className="load-more"
-                                        onClick={loadMore}
-                                        disabled={loading || checkoutLoading}
-                                    >
-
-                                        Показати ще
-
+                                {limit < catalog.length && (
+                                    <button className="load-more" onClick={() => setLimit(n => n + 9)}
+                                        disabled={loading || checkoutLoading}>
+                                        Показати ще {Math.min(9, catalog.length - limit)}
                                         <ChevronDown size={18}/>
-
                                     </button>
-
                                 )}
-
                             </section>
 
                             <Cart
