@@ -234,4 +234,15 @@ console.table({
     capacity: m.capacity,
 });
 
+const shortId = randomUUID().replaceAll('-', '').slice(0, 12);
+const shortReply = await fetch(base + '/v1/order-requests', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order_id: shortId, product_id, qty: 51 }),
+});
+assert.equal(shortReply.status, 202);
+const normalized = (await shortReply.json()).id;
+assert.equal(normalized, shortId.slice(0, 8) + '-' + shortId.slice(8) + '-4000-8000-c13000000000');
+assert.equal(shortReply.headers.get('location'), '/v1/order-requests/' + normalized);
+assert.equal((await result(normalized)).state, 'rejected');
 console.log('PASS: StarStore DPC API');

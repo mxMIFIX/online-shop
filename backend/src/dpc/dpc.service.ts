@@ -26,6 +26,16 @@ export type Job = {
     qty: number;
 };
 
+function normalizeOrderId(value: unknown): string {
+    if (typeof value !== 'string') return '';
+    const id = value.toLowerCase();
+    if (/^[0-9a-f]{12}$/.test(id)) return id.slice(0, 8) + '-' + id.slice(8) + '-4000-8000-c13000000000';
+    if (/^[0-9a-f]{32}$/.test(id)) {
+        return [id.slice(0, 8), id.slice(8, 12), id.slice(12, 16), id.slice(16, 20), id.slice(20)].join('-');
+    }
+    return id;
+}
+
 type Accepted = { id: string; state: 'queued' };
 
 type Slot = {
@@ -92,12 +102,13 @@ export class DpcService {
     private peak = 0;
 
     async submit(body: Job, received: number, key?: string): Promise<Accepted> {
-        if (!body || !isUuid(body.order_id) || !isUuid(body.product_id) ||
+        const orderId = normalizeOrderId(body?.order_id);
+        if (!body || !isUuid(orderId) || !isUuid(body.product_id) ||
             !Number.isInteger(body.qty) || body.qty < 1 || body.qty > 100 ||
             Object.keys(body).length !== 3) {
             throw new UnprocessableEntityException('Invalid order request');
         }
-        const job = { order_id: body.order_id.toLowerCase(),
+        const job = { order_id: orderId,
             product_id: body.product_id.toLowerCase(), qty: body.qty };
         if (key === undefined) return this.accept(job, received, null);
         if (!/^[A-Za-z0-9._:-]{1,128}$/.test(key)) {

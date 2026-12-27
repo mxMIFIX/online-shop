@@ -22,7 +22,7 @@ const settings = {
     secure: process.env.COOKIE_SECURE === 'true', path: '/v1/auth',
 };
 
-function credentials(body: unknown): CredentialsDto {
+function credentials(body: unknown, minimum = 12): CredentialsDto {
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
         Object.keys(body).length !== 2 || !('email' in body) || !('password' in body) ||
         typeof body.email !== 'string' || typeof body.password !== 'string') {
@@ -30,7 +30,7 @@ function credentials(body: unknown): CredentialsDto {
     }
     const email = body.email.trim().toLowerCase();
     if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        email.includes('\0') || body.password.length < 12 || body.password.length > 128) {
+        email.includes('\0') || body.password.length < minimum || body.password.length > 128) {
         throw new UnprocessableEntityException('Invalid email or password length');
     }
     return { email, password: body.password };
@@ -70,7 +70,7 @@ export class AccessService implements OnModuleDestroy {
     }
 
     async login(input: unknown, res: Response): Promise<AuthResultDto> {
-        const { email, password } = credentials(input);
+        const { email, password } = credentials(input, 1);
         const [limit] = await this.db.query(`
             INSERT INTO login_limits AS l (email, attempts, reset_at)
             VALUES ($1, 1, now() + interval '1 minute')
@@ -163,7 +163,7 @@ export class AccessService implements OnModuleDestroy {
     async head(id: string) {
         const [row] = await this.db.query('SELECT notification_position AS head FROM users WHERE id = $1', [id]);
         if (!row) throw new UnauthorizedException();
-        return { head: Number(row.head) };
+        return { head: Number(row.head), position: Number(row.head) };
     }
 
     async history(id: string, after: unknown, through: unknown) {

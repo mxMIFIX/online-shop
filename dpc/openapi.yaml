@@ -175,6 +175,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ComputeInput'
+            examples:
+              normal:
+                value: { a: 0, b: 12, n: 100003, workers: 4, method: midpoint, order: forward, mode: local }
       responses:
         '200':
           description: Чисельний результат та перевірка точності
@@ -624,7 +627,8 @@ components:
 
         order_id:
           type: string
-          format: uuid
+          description: UUID або короткий 12-значний шістнадцятковий ідентифікатор. Відповідь містить канонічний UUID.
+          pattern: '^[a-fA-F0-9]{12}$|^[a-fA-F0-9]{32}$|^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$'
 
         product_id:
           type: string

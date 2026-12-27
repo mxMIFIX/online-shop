@@ -30,12 +30,16 @@ web:
     - Д6.1
     - Д6.2
 
-  heartbeat_s: 10
-  login: /v1/auth/login
+  heartbeat_s: 8
+  simulator_down: "/admin/unavailable?seconds={seconds}"
 
   role_names:
     user: customer
     staff: manager
+
+  gateways:
+    - "ws://127.0.0.1:8091"
+    - "ws://127.0.0.1:8092"
 
   instances:
     app-a: http://127.0.0.1:8001
@@ -86,6 +90,7 @@ dpc:
 
   services:
     api: api
+    ray-worker: ray-worker
     spark-worker-1: spark-worker-1
     spark-worker-2: spark-worker-2
     stream: stream

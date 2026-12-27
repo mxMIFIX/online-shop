@@ -267,7 +267,7 @@ export class OrdersService {
     async getOrderById(userId: unknown, orderId: string): Promise<OrderDto> {
         const manager = this.dataSource.manager;
         const user = await this.getCustomer(manager, userId);
-        if (!isUuid(orderId)) throw new UnprocessableEntityException('Invalid order ID');
+        if (!isUuid(orderId)) throw new NotFoundException('Order not found');
         return this.readOrder(manager, user.id, orderId);
     }
 

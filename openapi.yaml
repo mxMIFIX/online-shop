@@ -113,18 +113,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Credentials'
+              $ref: '#/components/schemas/LoginCredentials'
             examples:
               normal:
                 summary: Покупець після реєстрації з попереднього прикладу
                 value: {email: 'store-buyer@example.test', password: 'RegisterDemo!2026'}
-              buyer1:
+              reader:
                 summary: Підставте BUYER1_PASSWORD з локального .env
                 value: {email: 'buyer1@example.com', password: '${BUYER1_PASSWORD}'}
-              buyer2:
+              reader2:
                 summary: Підставте BUYER2_PASSWORD з локального .env
                 value: {email: 'buyer2@example.com', password: '${BUYER2_PASSWORD}'}
-              manager:
+              staff:
                 summary: Підставте MANAGER_PASSWORD з локального .env
                 value: {email: 'manager@example.com', password: '${MANAGER_PASSWORD}'}
       responses:
@@ -179,7 +179,7 @@ paths:
         - in: header
           name: Origin
           required: true
-          schema: { type: string, enum: ['http://localhost:5173', 'http://127.0.0.1:5173'] }
+          schema: { type: string, enum: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8081', 'http://127.0.0.1:8081'] }
       responses:
         '101':
           description: Перехід на WebSocket
@@ -220,8 +220,9 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [head]
+                required: [head, position]
                 properties:
+                  position: { type: integer, minimum: 0 }
                   head: { type: integer, minimum: 0 }
         '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/me/notifications:
@@ -341,6 +342,7 @@ paths:
       - Access
       summary: Переглянути всі товари
       operationId: staffProducts
+      x-course: staff-action
       security:
       - bearerAuth: []
       responses:
@@ -362,7 +364,6 @@ paths:
       - Access
       summary: Зняти товар з продажу
       operationId: closeProduct
-      x-course: staff-action
       security:
       - bearerAuth: []
       parameters:
@@ -570,12 +571,12 @@ paths:
                       qty: 2
 
               scarce:
-                summary: USB Microphone на початковому стенді
-                x-capacity: 15
+                summary: Одна партія з 15 мікрофонів за початкового залишку 15 одиниць
+                x-capacity: 1
                 value:
                   items:
                     - product_id: '00000000-0000-4000-8000-000000000104'
-                      qty: 1
+                      qty: 15
 
               missing:
                 summary: Товар не існує
@@ -942,8 +943,15 @@ paths:
         '503':
           description: Сервер завершує роботу
           content:
-            application/json:
-              schema: *readiness
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ProblemDetails'
+                  - type: object
+                    required: [ready, active]
+                    properties:
+                      ready: { type: boolean, const: false }
+                      active: { type: integer, minimum: 0 }
 
 components:
   securitySchemes:
@@ -1018,6 +1026,13 @@ components:
         type: string
 
   schemas:
+    LoginCredentials:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 120 }
+        password: { type: string, format: password, minLength: 1, maxLength: 128, writeOnly: true }
     Credentials:
       type: object
       additionalProperties: false
@@ -1193,10 +1208,11 @@ components:
 
     PaymentOperation:
       type: object
-      required: [id, order_id, state, version, result]
+      required: [id, order_id, state, status, version, result]
       properties:
         id: { type: string, format: uuid }
         order_id: { type: string, format: uuid }
+        status: { type: string, enum: [pending, running, succeeded, failed] }
         state: { type: string, enum: [pending, running, succeeded, failed] }
         version: { type: integer, minimum: 1 }
         result:

@@ -9,7 +9,7 @@ import type {
 
 import { parseTraceId } from '../utils/traceparent';
 
-const REQUEST_ID_PATTERN = /^[a-f0-9]{32}$/;
+const REQUEST_ID_PATTERN = /^[a-zA-Z0-9._:-]{1,128}$/;
 
 function getRequestId(request: Request): string {
 

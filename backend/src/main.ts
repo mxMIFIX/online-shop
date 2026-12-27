@@ -49,7 +49,15 @@ async function bootstrap() {
     const ready = !draining && available;
     res.setHeader('X-Release', '6');
     res.setHeader('Cache-Control', 'no-store');
-    res.status(ready ? 200 : 503).json({
+    if (!ready) {
+      res.status(503).type('application/problem+json').json({
+        type: 'about:blank', title: 'Service Unavailable', status: 503,
+        detail: draining ? 'Instance draining' : 'Database unavailable',
+        instance: _req.path, ready: false, active,
+      });
+      return;
+    }
+    res.status(200).json({
       ready, active, instance: process.env.INSTANCE_ID ?? 'local',
     });
   });
@@ -76,7 +84,7 @@ async function bootstrap() {
     next();
   });
 
-  const origins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+  const origins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:8081', 'http://127.0.0.1:8081'];
   app.use((req: Request, res: Response, next: NextFunction) => {
     const origin = req.get('Origin');
     if (origin !== undefined && !origins.includes(origin)) {
@@ -93,7 +101,7 @@ async function bootstrap() {
     origin: origins,
     credentials: true,
 
-    allowedHeaders: ['Authorization', 'Content-Type', 'If-Match', 'Idempotency-Key', 'traceparent'],
+    allowedHeaders: ['X-Request-ID', 'Authorization', 'Content-Type', 'If-Match', 'Idempotency-Key', 'traceparent'],
     methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
     exposedHeaders: [
       'Location',

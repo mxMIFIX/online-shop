@@ -126,6 +126,18 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {"error": "Not found"})
 
     def do_POST(self):
+        url = urlsplit(self.path)
+        if url.path == "/admin/unavailable":
+            if not self.server.allow_faults:
+                return self.reply(404, {"error": "Not found"})
+            if self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site") == "cross-site":
+                return self.reply(403, {"error": "Browser requests not allowed"})
+            values = parse_qs(url.query, keep_blank_values=True).get("seconds", ["10"])
+            if len(values) != 1 or not re.fullmatch(r"[0-9]{1,3}", values[0]) or int(values[0]) > 120:
+                return self.reply(422, {"error": "Expected 0 to 120 seconds"})
+            seconds = int(values[0])
+            self.server.bank.until = time.monotonic() + seconds
+            return self.reply(200, {"unavailable_for_s": seconds})
         if self.path != "/charge":
             return self.reply(404, {"error": "Not found"})
         try:
@@ -145,6 +157,7 @@ def create_server(address, env):
     bank = Acquirer(env.get("SIM_STATE_FILE", "/data/charges.sqlite"), env)
     server = ThreadingHTTPServer(address, Handler)
     server.bank = bank
+    server.allow_faults = env.get("FAULTS") == "on"
     return server
 
 

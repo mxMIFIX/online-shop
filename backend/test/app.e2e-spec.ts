@@ -16,6 +16,11 @@ describe('System API', () => {
         .toContain(response.body.instance);
   });
 
+  it('preserves a caller request ID through the gateway', async () => {
+    await api.get('/health').set('X-Request-ID', 'check-1234')
+        .expect(200).expect('X-Request-ID', 'check-1234');
+  });
+
   it('returns a valid X-Request-ID', async () => {
     const response = await api
         .get('/health')

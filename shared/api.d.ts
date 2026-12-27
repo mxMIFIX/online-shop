@@ -396,6 +396,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        LoginCredentials: {
+            /** Format: email */
+            email: string;
+            /** Format: password */
+            password: string;
+        };
         Credentials: {
             /** Format: email */
             email: string;
@@ -499,6 +505,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             order_id: string;
+            /** @enum {string} */
+            status: "pending" | "running" | "succeeded" | "failed";
             /** @enum {string} */
             state: "pending" | "running" | "succeeded" | "failed";
             version: number;
@@ -839,7 +847,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Credentials"];
+                "application/json": components["schemas"]["LoginCredentials"];
             };
         };
         responses: {
@@ -896,7 +904,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                Origin: "http://localhost:5173" | "http://127.0.0.1:5173";
+                Origin: "http://localhost:5173" | "http://127.0.0.1:5173" | "http://localhost:8081" | "http://127.0.0.1:8081";
             };
             path?: never;
             cookie?: never;
@@ -974,6 +982,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        position: number;
                         head: number;
                     };
                 };
@@ -1640,10 +1649,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        ready: boolean;
+                    "application/problem+json": components["schemas"]["ProblemDetails"] & {
+                        /** @constant */
+                        ready: false;
                         active: number;
-                        instance: string;
                     };
                 };
             };

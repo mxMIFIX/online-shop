@@ -78,6 +78,6 @@ export class PaymentsController {
     private view(op: PaymentOperation, res: Response) {
         res.setHeader('Cache-Control', 'private, no-store');
         const { id, order_id, state, version, result } = op;
-        return { id, order_id, state, version, result };
+        return { id, order_id, state, status: state, version, result };
     }
 }

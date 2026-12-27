@@ -13,7 +13,7 @@ from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 NAME = os.environ["GATEWAY_ID"]
-ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
+ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8081", "http://127.0.0.1:8081"}
 clients = {}
 ready = asyncio.Event()
 stopping = asyncio.Event()
@@ -78,6 +78,13 @@ async def handle(ws):
             await ws.close(1008, "Session ended")
             return
         await ws.send(json.dumps({"type": "ready", "gateway": NAME}))
+        while not stopping.is_set():
+            try:
+                await asyncio.wait_for(ws.wait_closed(), timeout=8)
+                break
+            except TimeoutError:
+                if not stopping.is_set():
+                    await deliver(ws, '{"type":"heartbeat"}')
         await ws.wait_closed()
     except ConnectionClosed:
         pass

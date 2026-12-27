@@ -83,12 +83,16 @@ x-gateway: &gateway
 services:
   gateway-a:
     <<: *gateway
+    ports:
+      - "127.0.0.1:8091:8080"
     environment:
       <<: *backend-environment
       GATEWAY_ID: gateway-a
 
   gateway-b:
     <<: *gateway
+    ports:
+      - "127.0.0.1:8092:8080"
     environment:
       <<: *backend-environment
       GATEWAY_ID: gateway-b
@@ -182,6 +186,7 @@ services:
       SIM_ERROR_SHARE: "${SIM_ERROR_SHARE:-0.05}"
       SIM_SEED: "${SIM_SEED:-starstore}"
       SIM_UNAVAILABLE_SECONDS: "${SIM_UNAVAILABLE_SECONDS:-0}"
+      FAULTS: ${FAULTS:-off}
       SIM_STATE_FILE: /data/charges.sqlite
     ports:
       - "127.0.0.1:${SIM_PORT:-8090}:8090"
@@ -326,6 +331,9 @@ services:
         condition: service_completed_successfully
       ray-head:
         condition: service_healthy
+
+    volumes:
+      - ./faults:/faults
 
     command:
       - node

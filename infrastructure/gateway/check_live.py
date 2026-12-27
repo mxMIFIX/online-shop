@@ -71,6 +71,7 @@ async def reject(value, origin, code):
 
 async def heartbeat(token):
     ws = await dial(await ticket(token))
+    assert json.loads(await asyncio.wait_for(ws.recv(), 10))["type"] == "heartbeat"
     start = time.monotonic()
     ws.transport.pause_reading()
     try:
@@ -115,13 +116,17 @@ async def delivery(owner, second, other, db):
     op = await payment(owner)
     results = await asyncio.gather(*(receive(w, op) for w in [*pair, independent]))
     assert len({item["id"] for item in results}) == 1
-    head = (await api("me/notifications/head", owner))["head"]
+    boundary = await api("me/notifications/head", owner)
+    assert boundary["head"] == boundary["position"]
+    head = boundary["head"]
     history = await api("me/notifications?after=0&through=" + str(head), owner)
     merged = {item["id"]: item for item in history["items"] + results}
     assert len(merged) == 1 and len(history["items"]) == 1 and head == results[0]["position"]
     assert not (await api("me/notifications?after=0", other))["items"]
     try:
-        await asyncio.wait_for(foreign.recv(), 1)
+        async with asyncio.timeout(1):
+            while json.loads(await foreign.recv())["type"] == "heartbeat":
+                pass
     except TimeoutError:
         pass
     else:

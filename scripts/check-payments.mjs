@@ -103,6 +103,7 @@ async function scenario(owner, other, stage, accepted) {
         await sleep(Number(current.headers.get('retry-after') || 2) * 1000);
         current = await api(location, 200, owner);
     }
+    assert.equal(current.value.status, current.value.state);
     assert.equal(current.value.state, accepted ? 'succeeded' : 'failed');
     assert.equal((await start()).value.id, id);
     assert.equal((await api(path, 200, owner)).value.status, accepted ? 'paid' : 'held');

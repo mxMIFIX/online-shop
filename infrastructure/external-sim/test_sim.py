@@ -44,6 +44,23 @@ class SimulatorTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_admin_window(self):
+        def set_window(seconds):
+            conn = HTTPConnection(*self.server.server_address, timeout=3)
+            try:
+                conn.request("POST", "/admin/unavailable?seconds=" + seconds)
+                return conn.getresponse().status
+            finally:
+                conn.close()
+
+        self.assertEqual(set_window("4"), 404)
+        self.server.allow_faults = True
+        self.assertEqual(set_window("-1"), 422)
+        self.assertEqual(set_window("4"), 200)
+        self.assertEqual(self.call()[0], 503)
+        self.assertEqual(set_window("0"), 200)
+        self.assertEqual(self.call()[0], 200)
+
     def test_concurrent_and_restart(self):
         with ThreadPoolExecutor(6) as pool:
             replies = list(pool.map(lambda _: self.call(), range(12)))
